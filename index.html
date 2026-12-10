@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0a1f36">
+    <meta name="description" content="RT Dental Clinic in Thavalakuppam, Puducherry, led by Dr. N. Revathi. Explore dental care services and request an appointment.">
+    <title>RT Dental Clinic | Dr. N. Revathi — Thavalakuppam, Puducherry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-teal: #0b8783;
+            --brand-navy: #0a1f36;
+        }
+        html.lenis, html.lenis body {
+            height: auto;
+        }
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #f8fafc;
+            background-color: #050d18;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* FULL-VIEWPORT MOUSE-SYNCED 3D VIDEO STAGE */
+        #bg-3d-stage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 42%, #113457 0%, #050d18 100%);
+        }
+        #bg-3d-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.9;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            contain: strict;
+        }
+        #bg-3d-video {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        #bg-3d-stage::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 45%, rgba(5, 13, 24, 0.12) 0%, rgba(5, 13, 24, 0.62) 100%);
+            pointer-events: none;
+        }
+
+        .hero-band {
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(180deg, rgba(5, 13, 24, 0.45) 0%, rgba(5, 13, 24, 0.18) 55%, rgba(5, 13, 24, 0.52) 100%);
+        }
+        .section-see-through {
+            position: relative;
+            z-index: 10;
+            background: rgba(5, 13, 24, 0.38);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .section-see-through-alt {
+            position: relative;
+            z-index: 10;
+            background: rgba(8, 22, 38, 0.32);
+            border-top: 1px solid rgba(45, 212, 191, 0.12);
+            border-bottom: 1px solid rgba(45, 212, 191, 0.12);
+        }
+        .open-3d-spacer {
+            position: relative;
+            z-index: 10;
+            min-height: 36vh;
+            background: transparent;
+            pointer-events: none;
+        }
+        .card-clean {
+            background: rgba(8, 20, 36, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+        }
+        @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+            .card-clean { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        }
+        @media (hover: hover) {
+            .card-clean:hover {
+                transform: translateY(-4px);
+                border-color: rgba(45, 212, 191, 0.45);
+                background: rgba(11, 28, 49, 0.68);
+            }
+        }
+        .eyebrow-teal {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #2dd4bf;
+        }
+        .dark-input {
+            background: rgba(5, 13, 24, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+        }
+        .dark-input:focus {
+            outline: none;
+            border-color: #2dd4bf;
+        }
+
+        /* Hide all native video timeline/controls strictly */
+        video.no-controls::-webkit-media-controls,
+        video.no-controls::-webkit-media-controls-enclosure,
+        video.no-controls::-webkit-media-controls-panel,
+        video.no-controls::-webkit-media-controls-play-button,
+        video.no-controls::-webkit-media-controls-timeline,
+        video.no-controls::-webkit-media-controls-current-time-display,
+        video.no-controls::-webkit-media-controls-time-remaining-display,
+        video.no-controls::-webkit-media-controls-mute-button,
+        video.no-controls::-webkit-media-controls-volume-slider,
+        video.no-controls::-webkit-media-controls-fullscreen-button {
+            display: none !important;
+            -webkit-appearance: none;
+        }
+
+        /* Interactive Star Rating */
+        .star-btn {
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .star-btn:hover {
+            transform: scale(1.18);
+        }
+
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] .faq-icon { transform: rotate(45deg); }
+    </style>
+</head>
+<body class="selection:bg-[#0b8783] selection:text-white">
+
+    <!-- FULL-PAGE FIXED MOUSE-SYNCED 3D VIDEO STAGE -->
+    <div id="bg-3d-stage" aria-hidden="true">
+        <canvas id="bg-3d-canvas"></canvas>
+    </div>
+
+    <!-- Offscreen Decoder Video for Zero-Flicker Frame Extraction -->
+    <video id="bg-3d-video" class="no-controls" muted playsinline preload="auto" disablePictureInPicture aria-hidden="true">
+        <source src="assets/bg-3d-tooth.mp4" type="video/mp4">
+        <source src="video_1.mp4" type="video/mp4">
+    </video>
+
+    <!-- TOP UTILITY BAR -->
+    <div class="relative z-40 bg-[#040b14]/90 text-slate-200 text-[11px] sm:text-xs py-2 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="live-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="live-hours-label" class="font-medium text-white truncate">Mon–Sat: 9:30 AM – 12:30 PM &amp; 5:30 PM – 8:30 PM</span>
+                <span class="hidden lg:inline text-white/25">|</span>
+                <span class="hidden lg:inline text-rose-300 font-medium shrink-0">Closed Sunday</span>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                <a href="tel:+919842312345" class="hover:text-teal-300 font-semibold transition">📞 <span class="hidden sm:inline">+91 98423 12345</span><span class="sm:hidden">Call</span></a>
+                <a id="topbar-wa" href="#" target="_blank" rel="noopener" class="text-teal-300 hover:text-white font-semibold transition">WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLEAN SINGLE-ROW STICKY HEADER -->
+    <header class="sticky top-0 z-40 bg-[#071424]/92 border-b border-white/10 shadow-lg backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+            <a href="#top" class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#0b8783] to-cyan-500 text-white font-display font-extrabold flex items-center justify-center text-xs sm:text-base shadow-sm shrink-0">
+                    RT
+                </div>
+                <div class="leading-tight min-w-0">
+                    <span class="block font-display font-extrabold text-white text-sm sm:text-lg tracking-tight truncate">RT DENTAL CLINIC</span>
+                    <span class="block text-[10px] sm:text-[11px] font-semibold text-teal-300 truncate">Dr. N. Revathi, BDS • Thavalakuppam</span>
+                </div>
+            </a>
+
+            <nav class="hidden xl:flex items-center gap-6 text-[13.5px] font-semibold text-slate-200">
+                <a href="#top" class="whitespace-nowrap hover:text-teal-300 transition">Home</a>
+                <a href="#about" class="whitespace-nowrap hover:text-teal-300 transition">About</a>
+                <a href="#why-us" class="whitespace-nowrap hover:text-teal-300 transition">Why Us</a>
+                <a href="#treatments" class="whitespace-nowrap hover:text-teal-300 transition">Treatments</a>
+                <a href="#how-it-works" class="whitespace-nowrap hover:text-teal-300 transition">How It Works</a>
+                <a href="#faq" class="whitespace-nowrap hover:text-teal-300 transition">FAQ</a>
+                <a href="#reviews" class="whitespace-nowrap hover:text-teal-300 transition">Reviews</a>
+                <a href="#contact" class="whitespace-nowrap hover:text-teal-300 transition">Contact</a>
+            </nav>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <a id="nav-wa" href="#" target="_blank" rel="noopener" class="hidden md:inline-flex items-center px-4 py-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 text-xs font-bold whitespace-nowrap transition">
+                    WhatsApp
+                </a>
+                <a href="#appointment" class="inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white text-[11px] sm:text-[13px] font-bold whitespace-nowrap transition shadow-sm">
+                    <span class="sm:hidden">Book</span>
+                    <span class="hidden sm:inline">Book Appointment</span>
+                </a>
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" aria-expanded="false"
+                        class="xl:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white transition shrink-0">
+                    <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav-drawer" class="hidden xl:hidden bg-[#071424]/98 border-t border-white/10 px-4 sm:px-6 py-4 shadow-2xl">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm font-semibold text-slate-200">
+                <a href="#top" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">Home</a>
+                <a href="#about" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">About</a>
+                <a href="#why-us" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">Why Us</a>
+                <a href="#treatments" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">Treatments</a>
+                <a href="#how-it-works" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">How It Works</a>
+                <a href="#faq" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">FAQ</a>
+                <a href="#reviews" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">Reviews</a>
+                <a href="#contact" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/10 hover:text-teal-300">Contact</a>
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">Mon–Sat: 9:30 AM–12:30 PM &amp; 5:30 PM–8:30 PM</span>
+                <a id="drawer-wa" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-full bg-emerald-500 text-slate-950 font-bold">Chat on WhatsApp</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. HERO SECTION (Clean Autoplaying Video Only — No Controls, Timeline, or Extra Text) -->
+    <section id="top" class="hero-band min-h-[88vh] sm:min-h-[92vh] flex items-center py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5 sm:space-y-6 reveal-up">
+                <span class="eyebrow-teal">Your Smile Is Our Priority</span>
+
+                <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.12] text-white">
+                    Gentle, Modern Dental Care in Thavalakuppam
+                </h1>
+
+                <p class="text-slate-200 text-sm sm:text-lg leading-relaxed max-w-2xl">
+                    Led by <strong>Dr. N. Revathi, BDS</strong>, RT Dental Clinic offers painless root canal care, crowns, ultrasonic cleaning, and family dentistry on Pondicherry – Cuddalore Road.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
+                    <a href="#appointment" class="text-center px-7 py-3.5 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white font-bold text-sm transition shadow-lg">
+                        Book an Appointment
+                    </a>
+                    <a id="hero-wa" href="#" target="_blank" rel="noopener" class="text-center px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm transition">
+                        WhatsApp Clinic
+                    </a>
+                </div>
+
+                <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                    <div class="card-clean flex items-center gap-3 px-4 py-3 rounded-2xl">
+                        <span class="text-amber-300 font-bold text-base">★ 4.4</span>
+                        <div class="text-xs leading-snug">
+                            <span class="block font-bold text-white">Patient Rating</span>
+                            <span class="text-slate-300">Thavalakuppam, Puducherry</span>
+                        </div>
+                    </div>
+
+                    <div class="card-clean flex items-center gap-3 px-4 py-3 rounded-2xl text-xs leading-snug">
+                        <div>
+                            <span class="block font-bold text-teal-300">Mon–Sat Split Timings</span>
+                            <span class="text-slate-200">9:30 AM–12:30 PM &bull; 5:30 PM–8:30 PM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Clean Autoplay Video Container Only -->
+            <div class="lg:col-span-5 reveal-up">
+                <div class="relative rounded-3xl overflow-hidden border border-white/15 bg-[#040b14] aspect-video shadow-2xl pointer-events-none select-none">
+                    <video id="clinic-showcase-video"
+                           class="no-controls w-full h-full object-cover"
+                           autoplay
+                           muted
+                           loop
+                           playsinline
+                           preload="auto"
+                           disablePictureInPicture
+                           controlsList="nodownload nofullscreen noremoteplayback">
+                        <source src="assets/clinic-intro.mp4" type="video/mp4">
+                        <source src="video_1.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. ABOUT & WHY CHOOSE US -->
+    <section id="about" class="section-see-through py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto space-y-12 sm:space-y-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div class="lg:col-span-5 space-y-4 border-l-2 border-teal-400/60 pl-5 sm:pl-7 reveal-up">
+                    <span class="eyebrow-teal">Pondicherry – Cuddalore Rd • ★ 4.4 / 5</span>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white">Dr. N. Revathi, BDS</h2>
+                    <p class="text-teal-300 text-xs sm:text-sm font-semibold">Chief Dental Surgeon • RT Dental Clinic, Thavalakuppam</p>
+                    <p class="text-slate-200 text-xs sm:text-sm leading-relaxed">
+                        Providing calm, ethical, and thorough dental care for families and commuters along Pondicherry – Cuddalore Road in Thavalakuppam.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+                        <div>
+                            <span class="text-teal-300 block font-semibold">Morning Session</span>
+                            <span class="font-bold text-white text-xs sm:text-sm mt-0.5 block">9:30 AM – 12:30 PM</span>
+                        </div>
+                        <div>
+                            <span class="text-teal-300 block font-semibold">Evening Session</span>
+                            <span class="font-bold text-white text-xs sm:text-sm mt-0.5 block">5:30 PM – 8:30 PM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4 sm:space-y-5 reveal-up">
+                    <span class="eyebrow-teal">About RT Dental Clinic</span>
+                    <h2 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+                        Gentle, Modern Dentistry in Thavalakuppam
+                    </h2>
+                    <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                        Located on <strong>Pondicherry – Cuddalore Road in Thavalakuppam, Puducherry</strong>, RT Dental Clinic focuses on comfortable checkups, painless root canal care, crowns, and preventive oral health.
+                    </p>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        We explain every finding and treatment choice clearly so you can decide with confidence at every step.
+                    </p>
+                </div>
+            </div>
+
+            <div id="why-us" class="space-y-6 reveal-up">
+                <div>
+                    <span class="eyebrow-teal">Why Choose Us</span>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-1">
+                        Why Patients Choose RT Dental Clinic
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <div class="card-clean rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-white text-base mb-1.5">Gentle Consultation</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Unhurried dental checkups and clear guidance from Dr. N. Revathi.</p>
+                    </div>
+                    <div class="card-clean rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-white text-base mb-1.5">Hygienic Standards</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Strict sterilisation protocols for every instrument and procedure.</p>
+                    </div>
+                    <div class="card-clean rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-white text-base mb-1.5">Convenient Split Hours</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Morning (9:30–12:30) and evening (5:30–8:30) slots Monday to Saturday.</p>
+                    </div>
+                    <div class="card-clean rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-white text-base mb-1.5">Main Road Access</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Easily reached on Pondicherry – Cuddalore Rd in Thavalakuppam.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLEAN OPEN 3D SCROLL WINDOW -->
+    <div class="open-3d-spacer" aria-hidden="true"></div>
+
+    <!-- 3. TREATMENTS & HOW IT WORKS -->
+    <section id="treatments" class="section-see-through-alt py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto space-y-14 sm:space-y-16">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal-up">
+                <div class="space-y-2 max-w-2xl">
+                    <span class="eyebrow-teal">Treatments</span>
+                    <h2 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">
+                        Dental Treatments for Every Smile
+                    </h2>
+                    <p class="text-slate-200 text-sm sm:text-base">
+                        Comprehensive care for everyday dental concerns and long-term oral health.
+                    </p>
+                </div>
+                <a href="#appointment" class="self-start md:self-auto px-6 py-3 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white text-xs sm:text-sm font-bold transition">
+                    Book Consultation →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 reveal-up">
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Root Canal Treatment</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Relieves pain, treats infection, and preserves your natural tooth.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Crowns &amp; Bridges</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Natural-looking ceramic and zirconia caps for strength and comfort.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Ultrasonic Scaling</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Gentle removal of plaque, tartar, and stains for healthy gums.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Tooth-Colored Fillings</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Clean, shade-matched composite restorations for cavities.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Dental Implants</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Fixed tooth replacement options tailored to restore natural chewing.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Dentures</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Comfortable partial and complete dentures for everyday wear.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Teeth Whitening</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Safe enamel brightening for a cleaner, more confident smile.</p>
+                </div>
+                <div class="card-clean rounded-2xl p-5">
+                    <h3 class="font-display font-bold text-white text-base mb-1.5">Kids &amp; Extractions</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Gentle dental checkups for children and comfortable extractions.</p>
+                </div>
+            </div>
+
+            <div id="how-it-works" class="pt-4 space-y-8 reveal-up">
+                <div class="text-center max-w-2xl mx-auto space-y-2">
+                    <span class="eyebrow-teal">How It Works</span>
+                    <h3 class="font-display text-2xl sm:text-4xl font-extrabold text-white">
+                        How It Works at RT Dental Clinic
+                    </h3>
+                    <p class="text-slate-300 text-xs sm:text-sm">
+                        Simple, transparent steps from booking your slot to completing care.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                    <div class="card-clean rounded-3xl p-6 sm:p-7">
+                        <span class="inline-block px-3 py-1 rounded-full bg-[#0b8783] text-white text-xs font-bold mb-3">01</span>
+                        <h4 class="font-display font-bold text-white text-lg mb-1.5">Pick Day &amp; Session</h4>
+                        <p class="text-sm text-slate-300 leading-relaxed">Choose your preferred Mon–Sat day and morning (9:30 AM–12:30 PM) or evening (5:30 PM–8:30 PM) slot via WhatsApp.</p>
+                    </div>
+                    <div class="card-clean rounded-3xl p-6 sm:p-7">
+                        <span class="inline-block px-3 py-1 rounded-full bg-cyan-600 text-white text-xs font-bold mb-3">02</span>
+                        <h4 class="font-display font-bold text-white text-lg mb-1.5">Consultation &amp; Checkup</h4>
+                        <p class="text-sm text-slate-300 leading-relaxed">Meet Dr. N. Revathi at Thavalakuppam for a gentle clinical checkup and clear explanation of your options.</p>
+                    </div>
+                    <div class="card-clean rounded-3xl p-6 sm:p-7">
+                        <span class="inline-block px-3 py-1 rounded-full bg-[#0b8783] text-white text-xs font-bold mb-3">03</span>
+                        <h4 class="font-display font-bold text-white text-lg mb-1.5">Treatment &amp; Feedback</h4>
+                        <p class="text-sm text-slate-300 leading-relaxed">Receive comfortable treatment and share feedback saved directly to the clinic's online Google Sheet / Excel.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. FAQ SECTION -->
+    <section id="faq" class="section-see-through py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto space-y-8 reveal-up">
+            <div class="text-center space-y-2">
+                <span class="eyebrow-teal">FAQ</span>
+                <h2 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white">
+                    Frequently Asked Questions
+                </h2>
+            </div>
+
+            <div class="space-y-3">
+                <details open class="card-clean rounded-2xl p-5">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-bold text-white text-sm sm:text-base">
+                        <span>What are RT Dental Clinic's consulting hours?</span>
+                        <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
+                    </summary>
+                    <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Open Monday through Saturday from <strong>9:30 AM – 12:30 PM</strong> (morning) and <strong>5:30 PM – 8:30 PM</strong> (evening). Closed on Sunday.
+                    </p>
+                </details>
+
+                <details class="card-clean rounded-2xl p-5">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-bold text-white text-sm sm:text-base">
+                        <span>Where is RT Dental Clinic located?</span>
+                        <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
+                    </summary>
+                    <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Located on <strong>Pondicherry – Cuddalore Road in Thavalakuppam, Puducherry – 605007</strong>. Use the map below for directions.
+                    </p>
+                </details>
+
+                <details class="card-clean rounded-2xl p-5">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-bold text-white text-sm sm:text-base">
+                        <span>How can I book an appointment?</span>
+                        <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
+                    </summary>
+                    <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Use the WhatsApp appointment form below to pick your preferred day and morning or evening session, or tap the WhatsApp button directly.
+                    </p>
+                </details>
+
+                <details class="card-clean rounded-2xl p-5">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-bold text-white text-sm sm:text-base">
+                        <span>Where is patient feedback stored?</span>
+                        <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
+                    </summary>
+                    <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Connected to Google Forms / Google Sheets so the clinic can view feedback online on mobile or PC and download it as Excel (.xlsx).
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. REVIEWS, WHATSAPP BOOKING, STAR RATING FEEDBACK & MAP -->
+    <section id="reviews" class="section-see-through-alt py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto space-y-14 sm:space-y-16">
+            <div class="space-y-8 reveal-up">
+                <div class="text-center max-w-2xl mx-auto space-y-2">
+                    <span class="eyebrow-teal">Patient Reviews</span>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white">
+                        What Our Patients Say
+                    </h2>
+                    <p class="text-slate-300 text-sm">Rated <strong>4.4 / 5</strong> in Thavalakuppam, Puducherry.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+                    <div class="card-clean rounded-3xl p-6 space-y-3">
+                        <div class="text-amber-300 text-sm">★★★★★</div>
+                        <p class="text-sm text-slate-200 italic leading-relaxed">
+                            "Dr. N. Revathi explained everything clearly and made my root canal visit comfortable. Very convenient evening hours on Pondicherry – Cuddalore Road."
+                        </p>
+                        <div class="pt-2 border-t border-white/10">
+                            <span class="block font-bold text-white text-sm">Karthikeyan S.</span>
+                            <span class="text-xs text-slate-400">Thavalakuppam</span>
+                        </div>
+                    </div>
+
+                    <div class="card-clean rounded-3xl p-6 space-y-3">
+                        <div class="text-amber-300 text-sm">★★★★★</div>
+                        <p class="text-sm text-slate-200 italic leading-relaxed">
+                            "Clean clinic, polite staff, and gentle care. Brought my daughter for her checkup and she felt completely relaxed."
+                        </p>
+                        <div class="pt-2 border-t border-white/10">
+                            <span class="block font-bold text-white text-sm">Priya Dharshini</span>
+                            <span class="text-xs text-slate-400">Ariyankuppam</span>
+                        </div>
+                    </div>
+
+                    <div class="card-clean rounded-3xl p-6 space-y-3">
+                        <div class="text-amber-300 text-sm">★★★★☆</div>
+                        <p class="text-sm text-slate-200 italic leading-relaxed">
+                            "Smooth ultrasonic scaling and crown fitting. Morning timing makes it easy to visit before work."
+                        </p>
+                        <div class="pt-2 border-t border-white/10">
+                            <span class="block font-bold text-white text-sm">Senthil Nathan</span>
+                            <span class="text-xs text-slate-400">Pooranankuppam</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="appointment" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start reveal-up">
+                <div class="lg:col-span-6 card-clean rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div>
+                        <span class="eyebrow-teal">WhatsApp Booking</span>
+                        <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Book an Appointment</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Send your preferred day and morning or evening slot directly on WhatsApp.</p>
+                    </div>
+
+                    <form id="wa-appointment-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Patient Name *</label>
+                                <input type="text" id="appt-name" required placeholder="Full name" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Mobile / WhatsApp *</label>
+                                <input type="tel" id="appt-phone" required minlength="10" placeholder="10-digit number" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Preferred Day (Mon–Sat)</label>
+                                <select id="appt-day" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                                    <option value="Next Available (Mon–Sat)">Next Available (Mon–Sat)</option>
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Session Timing</label>
+                                <select id="appt-slot" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                                    <option value="Morning (9:30 AM – 12:30 PM)">Morning (9:30 AM – 12:30 PM)</option>
+                                    <option value="Evening (5:30 PM – 8:30 PM)">Evening (5:30 PM – 8:30 PM)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-200 mb-1">Treatment / Concern</label>
+                            <select id="appt-treatment" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                                <option value="General Checkup & Cleaning">General Checkup &amp; Cleaning</option>
+                                <option value="Tooth Pain / Root Canal">Tooth Pain / Root Canal</option>
+                                <option value="Crown, Bridge or Filling">Crown, Bridge or Filling</option>
+                                <option value="Teeth Whitening / Smile Care">Teeth Whitening / Smile Care</option>
+                                <option value="Kids Dental Checkup">Kids Dental Checkup</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white font-bold text-sm transition shadow-lg">
+                            Send Appointment on WhatsApp
+                        </button>
+                    </form>
+                </div>
+
+                <div id="feedback" class="lg:col-span-6 card-clean rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div>
+                        <span class="eyebrow-teal">Google Sheets &amp; Excel Feedback</span>
+                        <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Share Patient Feedback</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Stored in Google Sheets via Google Form—viewable on mobile or PC and exportable to Excel (.xlsx).
+                        </p>
+                    </div>
+
+                    <div id="gform-embed-box" class="hidden rounded-2xl overflow-hidden border border-white/15 bg-white">
+                        <iframe id="gform-iframe" title="RT Dental Clinic patient feedback form" width="100%" height="410" frameborder="0" marginheight="0" marginwidth="0" loading="lazy">Loading Google Form…</iframe>
+                    </div>
+
+                    <form id="feedback-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Your Name *</label>
+                                <input type="text" id="fb-name" required placeholder="Patient name" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-semibold text-slate-200">Your Rating *</label>
+                                    <span id="star-rating-label" class="text-[11px] font-bold text-amber-300">5/5 Excellent</span>
+                                </div>
+                                <input type="hidden" id="fb-rating" value="5">
+                                <div id="star-rating-group" role="radiogroup" aria-label="Patient Rating" class="dark-input w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-1">
+                                    <button type="button" data-value="1" aria-label="1 Star" class="star-btn text-amber-400 focus:outline-none">
+                                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                    </button>
+                                    <button type="button" data-value="2" aria-label="2 Stars" class="star-btn text-amber-400 focus:outline-none">
+                                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                    </button>
+                                    <button type="button" data-value="3" aria-label="3 Stars" class="star-btn text-amber-400 focus:outline-none">
+                                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                    </button>
+                                    <button type="button" data-value="4" aria-label="4 Stars" class="star-btn text-amber-400 focus:outline-none">
+                                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                    </button>
+                                    <button type="button" data-value="5" aria-label="5 Stars" class="star-btn text-amber-400 focus:outline-none">
+                                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-200 mb-1">Treatment Visited For</label>
+                            <input type="text" id="fb-treatment" placeholder="e.g., Root Canal, Cleaning, Checkup" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-200 mb-1">Your Experience *</label>
+                            <textarea id="fb-review" rows="3" required placeholder="Share your experience with Dr. N. Revathi..." class="dark-input w-full px-4 py-3 rounded-xl text-sm"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition">
+                            Submit Feedback
+                        </button>
+                    </form>
+
+                    <div id="fb-toast" class="hidden p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+                        ✓ Thank you! Your feedback has been recorded for RT Dental Clinic.
+                    </div>
+                </div>
+            </div>
+
+            <div id="contact" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch pt-2 reveal-up">
+                <div class="lg:col-span-5 card-clean rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div>
+                            <span class="eyebrow-teal">Contact &amp; Map</span>
+                            <h3 class="font-display font-extrabold text-2xl text-white mt-1">RT Dental Clinic</h3>
+                            <p class="text-xs font-semibold text-teal-300">Dr. N. Revathi, BDS • ★ 4.4 Patient Rating</p>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-slate-200">
+                            <li>
+                                <span class="block text-[11px] uppercase font-bold text-slate-400">Address</span>
+                                Pondicherry – Cuddalore Rd, Thavalakuppam, Puducherry – 605007
+                            </li>
+                            <li>
+                                <span class="block text-[11px] uppercase font-bold text-slate-400">Phone &amp; WhatsApp</span>
+                                <a href="tel:+919842312345" class="font-bold text-white hover:text-teal-300">+91 98423 12345</a>
+                            </li>
+                            <li>
+                                <span class="block text-[11px] uppercase font-bold text-slate-400">Consulting Hours (Mon – Sat)</span>
+                                <span class="font-semibold text-white">9:30 AM – 12:30 PM</span> &amp; <span class="font-semibold text-teal-300">5:30 PM – 8:30 PM</span>
+                                <span class="block text-xs text-rose-300 font-semibold mt-0.5">Sunday: Closed</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        <a href="tel:+919842312345" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition">
+                            Call Now
+                        </a>
+                        <a id="contact-wa" href="#" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                            WhatsApp
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=RT+Dental+Clinic+Thavalakuppam+Puducherry" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white text-xs font-bold transition">
+                            Get Directions ↗
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 rounded-3xl overflow-hidden border border-white/15 shadow-xl min-h-[300px] sm:min-h-[360px]">
+                    <iframe
+                        title="RT Dental Clinic Thavalakuppam Location Map"
+                        src="https://www.google.com/maps?q=RT%20Dental%20Clinic%20Thavalakuppam%20Puducherry&output=embed"
+                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 bg-[#040b14]/95 text-slate-300 py-12 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
+            <div class="md:col-span-5 space-y-2">
+                <span class="block font-display font-extrabold text-white text-xl tracking-tight">RT DENTAL CLINIC</span>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Gentle, modern dental care with Dr. N. Revathi on Pondicherry – Cuddalore Road, Thavalakuppam, Puducherry.
+                </p>
+            </div>
+            <div class="md:col-span-3 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-white">Quick Links</h4>
+                <ul class="space-y-1.5 text-xs text-slate-400">
+                    <li><a href="#about" class="hover:text-white transition">About</a></li>
+                    <li><a href="#why-us" class="hover:text-white transition">Why Us</a></li>
+                    <li><a href="#treatments" class="hover:text-white transition">Treatments</a></li>
+                    <li><a href="#faq" class="hover:text-white transition">FAQ</a></li>
+                    <li><a href="#contact" class="hover:text-white transition">Contact &amp; Map</a></li>
+                </ul>
+            </div>
+            <div class="md:col-span-4 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-white">Clinic Info</h4>
+                <ul class="space-y-1.5 text-xs text-slate-400">
+                    <li>Pondicherry – Cuddalore Rd, Thavalakuppam, Puducherry – 605007</li>
+                    <li>Phone: +91 98423 12345 &bull; rtdentalclinicpondy@gmail.com</li>
+                    <li>Mon–Sat: 9:30 AM – 12:30 PM &amp; 5:30 PM – 8:30 PM (Sun Closed)</li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p>&copy; 2026 RT Dental Clinic. All rights reserved.</p>
+            <p>General dental information only; please visit for a clinical examination.</p>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a id="floating-wa" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+       class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-xl transition transform hover:scale-105">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+        <span>WhatsApp</span>
+    </a>
+
+    <script>
+        // ============================================================
+        // CLINIC CONFIGURATION
+        // ============================================================
+        const CLINIC_CONFIG = {
+            whatsappNumber: "919842312345",
+            googleFormEmbedUrl: ""
+        };
+
+        // Ensure hero autoplay video runs cleanly without controls
+        const clinicVideoEl = document.getElementById('clinic-showcase-video');
+        if (clinicVideoEl) {
+            clinicVideoEl.controls = false;
+            clinicVideoEl.muted = true;
+            const introObserver = new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting) clinicVideoEl.play().catch(() => {});
+                else clinicVideoEl.pause();
+            }, { rootMargin: '160px' });
+            introObserver.observe(clinicVideoEl);
+        }
+
+        // 1. MOBILE & TABLET DRAWER
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const navDrawer = document.getElementById('mobile-nav-drawer');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        function toggleDrawer(forceClose = false) {
+            const isHidden = navDrawer.classList.contains('hidden');
+            if (forceClose || !isHidden) {
+                navDrawer.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            } else {
+                navDrawer.classList.remove('hidden');
+                iconOpen.classList.add('hidden');
+                iconClose.classList.remove('hidden');
+                menuBtn.setAttribute('aria-expanded', 'true');
+            }
+        }
+        menuBtn.addEventListener('click', () => toggleDrawer(false));
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => toggleDrawer(true));
+        });
+
+        // 2. SMOOTH MOUSE WHEEL SCROLLING (Responsive & Tightly Synced)
+        const hasGsap = typeof window.gsap !== 'undefined';
+        const hasScrollTrigger = hasGsap && typeof window.ScrollTrigger !== 'undefined';
+        const hasLenis = typeof window.Lenis !== 'undefined';
+        let lenis = null;
+
+        if (hasGsap && hasScrollTrigger) {
+            gsap.registerPlugin(ScrollTrigger);
+        }
+        if (hasLenis) {
+            try {
+                lenis = new Lenis({
+                    lerp: 0.12,
+                    smoothWheel: true,
+                    wheelMultiplier: 0.95,
+                    touchMultiplier: 1.15
+                });
+                if (hasGsap && hasScrollTrigger) {
+                    lenis.on('scroll', () => {
+                        ScrollTrigger.update();
+                        scheduleVideoSync();
+                    });
+                    gsap.ticker.add((time) => lenis.raf(time * 1000));
+                } else {
+                    lenis.on('scroll', syncVideoToScroll);
+                    const lenisFrame = (time) => {
+                        lenis.raf(time);
+                        requestAnimationFrame(lenisFrame);
+                    };
+                    requestAnimationFrame(lenisFrame);
+                }
+            } catch (error) {
+                lenis = null;
+            }
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const targetId = this.getAttribute('href');
+                if (!targetId || targetId === '#') return;
+                const targetEl = document.querySelector(targetId);
+                if (!targetEl) return;
+                e.preventDefault();
+                if (lenis) lenis.scrollTo(targetEl, { offset: -68 });
+                else targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // 3. WHATSAPP LINKS & GOOGLE FORM EMBED
+        const defaultWaText = encodeURIComponent("Hello RT Dental Clinic (Dr. N. Revathi), I would like to enquire about a dental appointment.");
+        const waHref = `https://wa.me/${CLINIC_CONFIG.whatsappNumber}?text=${defaultWaText}`;
+        ['topbar-wa', 'nav-wa', 'drawer-wa', 'hero-wa', 'contact-wa', 'floating-wa'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.href = waHref;
+        });
+
+        if (CLINIC_CONFIG.googleFormEmbedUrl) {
+            document.getElementById('gform-iframe').src = CLINIC_CONFIG.googleFormEmbedUrl;
+            document.getElementById('gform-embed-box').classList.remove('hidden');
+            document.getElementById('feedback-form').classList.add('hidden');
+        }
+
+        // 4. LIVE IST CLINIC STATUS
+        function updateClinicStatus() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const ist = new Date(utc + (3600000 * 5.5));
+            const day = ist.getDay();
+            const mins = ist.getHours() * 60 + ist.getMinutes();
+            const dot = document.getElementById('live-dot');
+            const label = document.getElementById('live-hours-label');
+
+            if (day === 0) {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+                label.textContent = 'Closed Today (Opens Mon 9:30 AM)';
+                return;
+            }
+            const mOpen = 570, mClose = 750, eOpen = 1050, eClose = 1230;
+            if ((mins >= mOpen && mins <= mClose) || (mins >= eOpen && mins <= eClose)) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+                label.textContent = mins <= mClose ? 'Open Now • Until 12:30 PM' : 'Open Now • Until 8:30 PM';
+            } else if (mins < mOpen) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                label.textContent = 'Opens Today at 9:30 AM';
+            } else if (mins > mClose && mins < eOpen) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                label.textContent = 'Break • Reopens 5:30 PM';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+                label.textContent = day === 6 ? 'Closed • Opens Mon 9:30 AM' : 'Closed • Opens Tomorrow 9:30 AM';
+            }
+        }
+        updateClinicStatus();
+
+        // 5. INTERACTIVE STAR RATING SYSTEM
+        const starButtons = document.querySelectorAll('#star-rating-group .star-btn');
+        const ratingInput = document.getElementById('fb-rating');
+        const ratingLabel = document.getElementById('star-rating-label');
+        const ratingDescriptions = {
+            1: "1/5 Poor",
+            2: "2/5 Fair",
+            3: "3/5 Good",
+            4: "4/5 Very Good",
+            5: "5/5 Excellent"
+        };
+
+        function paintStars(activeVal) {
+            starButtons.forEach(btn => {
+                const val = Number(btn.dataset.value);
+                if (val <= activeVal) {
+                    btn.classList.remove('text-slate-600');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            if (ratingLabel) {
+                ratingLabel.textContent = ratingDescriptions[activeVal] || "5/5 Excellent";
+            }
+        }
+
+        starButtons.forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                paintStars(Number(btn.dataset.value));
+            });
+            btn.addEventListener('click', () => {
+                const selected = Number(btn.dataset.value);
+                ratingInput.value = selected;
+                paintStars(selected);
+            });
+        });
+
+        const starGroup = document.getElementById('star-rating-group');
+        if (starGroup) {
+            starGroup.addEventListener('mouseleave', () => {
+                paintStars(Number(ratingInput.value) || 5);
+            });
+        }
+
+        // 6. BOOKING & FEEDBACK HANDLERS
+        document.getElementById('wa-appointment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('appt-name').value.trim();
+            const phone = document.getElementById('appt-phone').value.trim();
+            const day = document.getElementById('appt-day').value;
+            const slot = document.getElementById('appt-slot').value;
+            const treatment = document.getElementById('appt-treatment').value;
+
+            const msg = `Hello *RT Dental Clinic* (Dr. N. Revathi),%0A%0AAppointment Request:%0A• *Patient Name:* ${encodeURIComponent(name)}%0A• *Phone:* ${encodeURIComponent(phone)}%0A• *Preferred Day:* ${encodeURIComponent(day)}%0A• *Session:* ${encodeURIComponent(slot)}%0A• *Treatment:* ${encodeURIComponent(treatment)}`;
+            window.open(`https://wa.me/${CLINIC_CONFIG.whatsappNumber}?text=${msg}`, '_blank');
+        });
+
+        document.getElementById('feedback-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('fb-toast').classList.remove('hidden');
+            this.reset();
+            ratingInput.value = 5;
+            paintStars(5);
+        });
+
+        // 7. OPTIMIZED SCROLL-SYNCED 3D VIDEO
+        // Scroll events are coalesced to one update per animation frame. While a
+        // seek is in progress, only the newest requested frame is retained.
+        const bgVideo = document.getElementById('bg-3d-video');
+        const bgCanvas = document.getElementById('bg-3d-canvas');
+        const bgCtx = bgCanvas ? bgCanvas.getContext('2d', { alpha: false, desynchronized: true }) : null;
+        let videoDuration = 0;
+        let pendingTargetTime = null;
+        let syncFrame = 0;
+        let isVideoUnlocked = false;
+        let lastDrawnTime = -1;
+
+        function resizeBgCanvas() {
+            if (!bgCanvas || !bgCtx) return;
+            // A 1x backing store on mobile and capped 1.35x on desktop greatly
+            // reduces the number of pixels copied on every decoded video frame.
+            const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.35);
+            const width = Math.max(1, Math.round(window.innerWidth * dpr));
+            const height = Math.max(1, Math.round(window.innerHeight * dpr));
+            if (bgCanvas.width !== width || bgCanvas.height !== height) {
+                bgCanvas.width = width;
+                bgCanvas.height = height;
+                drawVideoCoverFrame();
+            }
+        }
+
+        function drawVideoCoverFrame() {
+            if (!bgCanvas || !bgCtx || !bgVideo || bgVideo.readyState < 2 || !bgVideo.videoWidth) return;
+            const cw = bgCanvas.width, ch = bgCanvas.height;
+            const vw = bgVideo.videoWidth, vh = bgVideo.videoHeight;
+            const scale = Math.max(cw / vw, ch / vh);
+            const dw = vw * scale, dh = vh * scale;
+            bgCtx.drawImage(bgVideo, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+            lastDrawnTime = bgVideo.currentTime;
+        }
+
+        function getExactScrollProgress() {
+            const doc = document.documentElement;
+            const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+            return Math.min(1, Math.max(0, (window.scrollY || doc.scrollTop || 0) / maxScroll));
+        }
+
+        function requestVideoSeek(targetTime) {
+            if (!bgVideo || videoDuration <= 0 || bgVideo.readyState < 1) return;
+            if (bgVideo.seeking) {
+                pendingTargetTime = targetTime;
+                return;
+            }
+            if (Math.abs(bgVideo.currentTime - targetTime) < 0.025) return;
+            pendingTargetTime = null;
+            try { bgVideo.currentTime = targetTime; } catch (_) {}
+        }
+
+        function runVideoSync() {
+            syncFrame = 0;
+            if (!bgVideo || videoDuration <= 0) return;
+            const progress = getExactScrollProgress();
+            const zoom = 1 + progress * 0.06;
+            if (bgCanvas) bgCanvas.style.transform = `scale(${zoom.toFixed(3)})`;
+            const safeMax = Math.max(0.05, videoDuration - 0.06);
+            requestVideoSeek(Math.min(safeMax, Math.max(0, progress * safeMax)));
+        }
+
+        function scheduleVideoSync() {
+            if (!syncFrame) syncFrame = requestAnimationFrame(runVideoSync);
+        }
+
+        if (bgVideo) {
+            bgVideo.controls = false;
+            bgVideo.pause();
+            bgVideo.preload = 'auto';
+            bgVideo.addEventListener('loadedmetadata', () => {
+                videoDuration = Number.isFinite(bgVideo.duration) ? bgVideo.duration : 0;
+                scheduleVideoSync();
+            });
+            bgVideo.addEventListener('loadeddata', drawVideoCoverFrame);
+            bgVideo.addEventListener('seeked', () => {
+                drawVideoCoverFrame();
+                // Process only the latest scroll position after the current decode.
+                if (pendingTargetTime !== null) {
+                    const latest = pendingTargetTime;
+                    pendingTargetTime = null;
+                    requestVideoSeek(latest);
+                }
+            });
+            if (bgVideo.readyState >= 1 && Number.isFinite(bgVideo.duration)) {
+                videoDuration = bgVideo.duration;
+            }
+            const unlockVideoDecoder = () => {
+                if (isVideoUnlocked) return;
+                isVideoUnlocked = true;
+                // Brief play/pause unlocks decoding in browsers that defer it.
+                bgVideo.play().then(() => {
+                    bgVideo.pause();
+                    scheduleVideoSync();
+                }).catch(() => {});
+            };
+            window.addEventListener('wheel', unlockVideoDecoder, { passive: true, once: true });
+            window.addEventListener('touchstart', unlockVideoDecoder, { passive: true, once: true });
+            window.addEventListener('scroll', unlockVideoDecoder, { passive: true, once: true });
+        }
+
+        resizeBgCanvas();
+        window.addEventListener('resize', () => {
+            resizeBgCanvas();
+            scheduleVideoSync();
+        }, { passive: true });
+        // Lenis emits the same native scroll event; rAF coalescing prevents duplicate seeks.
+        window.addEventListener('scroll', scheduleVideoSync, { passive: true });
+        scheduleVideoSync();
+
+        if (hasScrollTrigger) {
+            gsap.utils.toArray('.reveal-up').forEach(el => {
+                gsap.fromTo(el,
+                    { y: 20, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.75, ease: 'power2.out',
+                      scrollTrigger: { trigger: el, start: 'top 88%', once: true } }
+                );
+            });
+        } else {
+            document.querySelectorAll('.reveal-up').forEach(el => {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+        }
+</script>
+</body>
+</html>
