@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#0a1f36">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <meta name="description" content="RT Dental Clinic in Thavalakuppam, Puducherry, led by Dr. N. Revathi. Explore dental care services and request an appointment.">
     <title>RT Dental Clinic | Dr. N. Revathi — Thavalakuppam, Puducherry</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -196,9 +200,7 @@
     <header class="sticky top-0 z-40 bg-[#071424]/92 border-b border-white/10 shadow-lg backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2">
             <a href="#top" class="flex items-center gap-2 sm:gap-3 min-w-0">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#0b8783] to-cyan-500 text-white font-display font-extrabold flex items-center justify-center text-xs sm:text-base shadow-sm shrink-0">
-                    RT
-                </div>
+                <img src="assets/rt-dental-clinic-logo.webp" alt="RT Dental Clinic logo" class="w-11 h-10 sm:w-14 sm:h-12 rounded-lg bg-white object-contain p-0.5 shadow-sm shrink-0">
                 <div class="leading-tight min-w-0">
                     <span class="block font-display font-extrabold text-white text-sm sm:text-lg tracking-tight truncate">RT DENTAL CLINIC</span>
                     <span class="block text-[10px] sm:text-[11px] font-semibold text-teal-300 truncate">Dr. N. Revathi, BDS • Thavalakuppam</span>
@@ -453,7 +455,7 @@
                     <div class="card-clean rounded-3xl p-6 sm:p-7">
                         <span class="inline-block px-3 py-1 rounded-full bg-[#0b8783] text-white text-xs font-bold mb-3">01</span>
                         <h4 class="font-display font-bold text-white text-lg mb-1.5">Pick Day &amp; Session</h4>
-                        <p class="text-sm text-slate-300 leading-relaxed">Choose your preferred Mon–Sat day and morning (9:30 AM–12:30 PM) or evening (5:30 PM–8:30 PM) slot via WhatsApp.</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">Choose your preferred Mon–Sat day and morning (9:30 AM–12:30 PM) or evening (5:30 PM–8:30 PM) session. Your request is sent to the clinic for confirmation.</p>
                     </div>
                     <div class="card-clean rounded-3xl p-6 sm:p-7">
                         <span class="inline-block px-3 py-1 rounded-full bg-cyan-600 text-white text-xs font-bold mb-3">02</span>
@@ -507,7 +509,7 @@
                         <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Use the WhatsApp appointment form below to pick your preferred day and morning or evening session, or tap the WhatsApp button directly.
+                        Use the appointment request form below to choose your preferred day and morning or evening session. The clinic will contact you to confirm availability.
                     </p>
                 </details>
 
@@ -517,14 +519,14 @@
                         <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Connected to Google Forms / Google Sheets so the clinic can view feedback online on mobile or PC and download it as Excel (.xlsx).
+                        Patient feedback is submitted to the clinic’s private Google Sheet, where authorized staff can review it and export it to Excel.
                     </p>
                 </details>
             </div>
         </div>
     </section>
 
-    <!-- 5. REVIEWS, WHATSAPP BOOKING, STAR RATING FEEDBACK & MAP -->
+    <!-- 5. REVIEWS, APPOINTMENT REQUESTS, STAR RATING FEEDBACK & MAP -->
     <section id="reviews" class="section-see-through-alt py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto space-y-14 sm:space-y-16">
             <div class="space-y-8 reveal-up">
@@ -575,12 +577,12 @@
             <div id="appointment" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start reveal-up">
                 <div class="lg:col-span-6 card-clean rounded-3xl p-6 sm:p-8 space-y-5">
                     <div>
-                        <span class="eyebrow-teal">WhatsApp Booking</span>
+                        <span class="eyebrow-teal">Appointment Request</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Book an Appointment</h3>
-                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Send your preferred day and morning or evening slot directly on WhatsApp.</p>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Submit your preferred day and session. The clinic will contact you after checking availability.</p>
                     </div>
 
-                    <form id="wa-appointment-form" class="space-y-4">
+                    <form id="appointment-form" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-200 mb-1">Patient Name *</label>
@@ -625,9 +627,10 @@
                             </select>
                         </div>
 
-                        <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white font-bold text-sm transition shadow-lg">
-                            Send Appointment on WhatsApp
+                        <button type="submit" id="appointment-submit" class="w-full py-3.5 px-6 rounded-full bg-[#0b8783] hover:bg-[#0ea39e] text-white font-bold text-sm transition shadow-lg">
+                            Submit Appointment Request
                         </button>
+                        <p id="appointment-status" role="status" aria-live="polite" class="text-xs text-slate-300"></p>
                     </form>
                 </div>
 
@@ -636,12 +639,8 @@
                         <span class="eyebrow-teal">Google Sheets &amp; Excel Feedback</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Share Patient Feedback</h3>
                         <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                            Stored in Google Sheets via Google Form—viewable on mobile or PC and exportable to Excel (.xlsx).
+                            Feedback is submitted directly to the clinic’s private Google Sheet.
                         </p>
-                    </div>
-
-                    <div id="gform-embed-box" class="hidden rounded-2xl overflow-hidden border border-white/15 bg-white">
-                        <iframe id="gform-iframe" title="RT Dental Clinic patient feedback form" width="100%" height="410" frameborder="0" marginheight="0" marginwidth="0" loading="lazy">Loading Google Form…</iframe>
                     </div>
 
                     <form id="feedback-form" class="space-y-4">
@@ -691,9 +690,7 @@
                         </button>
                     </form>
 
-                    <div id="fb-toast" class="hidden p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
-                        ✓ Thank you! Your feedback has been recorded for RT Dental Clinic.
-                    </div>
+                    <div id="fb-toast" role="status" aria-live="polite" class="hidden p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold"></div>
                 </div>
             </div>
 
@@ -794,7 +791,7 @@
         // ============================================================
         const CLINIC_CONFIG = {
             whatsappNumber: "919842312345",
-            googleFormEmbedUrl: ""
+            googleAppsScriptUrl: "PASTE_YOUR_DEPLOYED_APPS_SCRIPT_WEB_APP_URL_HERE"
         };
 
         // Ensure hero autoplay video runs cleanly without controls
@@ -882,19 +879,13 @@
             });
         });
 
-        // 3. WHATSAPP LINKS & GOOGLE FORM EMBED
-        const defaultWaText = encodeURIComponent("Hello RT Dental Clinic (Dr. N. Revathi), I would like to enquire about a dental appointment.");
+        // 3. WHATSAPP CONTACT LINKS (appointment submissions do not use WhatsApp)
+        const defaultWaText = encodeURIComponent("Hello RT Dental Clinic (Dr. N. Revathi), I would like to enquire about the clinic.");
         const waHref = `https://wa.me/${CLINIC_CONFIG.whatsappNumber}?text=${defaultWaText}`;
         ['topbar-wa', 'nav-wa', 'drawer-wa', 'hero-wa', 'contact-wa', 'floating-wa'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.href = waHref;
         });
-
-        if (CLINIC_CONFIG.googleFormEmbedUrl) {
-            document.getElementById('gform-iframe').src = CLINIC_CONFIG.googleFormEmbedUrl;
-            document.getElementById('gform-embed-box').classList.remove('hidden');
-            document.getElementById('feedback-form').classList.add('hidden');
-        }
 
         // 4. LIVE IST CLINIC STATUS
         function updateClinicStatus() {
@@ -974,25 +965,93 @@
             });
         }
 
-        // 6. BOOKING & FEEDBACK HANDLERS
-        document.getElementById('wa-appointment-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('appt-name').value.trim();
-            const phone = document.getElementById('appt-phone').value.trim();
-            const day = document.getElementById('appt-day').value;
-            const slot = document.getElementById('appt-slot').value;
-            const treatment = document.getElementById('appt-treatment').value;
+        // 6. GOOGLE SHEETS APPOINTMENT & FEEDBACK SUBMISSIONS
+        // The Apps Script URL is configured after deploying the companion .gs file.
+        const sheetsEndpoint = CLINIC_CONFIG.googleAppsScriptUrl;
+        const appointmentForm = document.getElementById('appointment-form');
+        const feedbackForm = document.getElementById('feedback-form');
+        const appointmentStatus = document.getElementById('appointment-status');
+        const feedbackStatus = document.getElementById('fb-toast');
 
-            const msg = `Hello *RT Dental Clinic* (Dr. N. Revathi),%0A%0AAppointment Request:%0A• *Patient Name:* ${encodeURIComponent(name)}%0A• *Phone:* ${encodeURIComponent(phone)}%0A• *Preferred Day:* ${encodeURIComponent(day)}%0A• *Session:* ${encodeURIComponent(slot)}%0A• *Treatment:* ${encodeURIComponent(treatment)}`;
-            window.open(`https://wa.me/${CLINIC_CONFIG.whatsappNumber}?text=${msg}`, '_blank');
+        async function submitToClinicSheet(payload, statusElement, submitButton, successMessage) {
+            if (!sheetsEndpoint || sheetsEndpoint.includes('PASTE_YOUR_')) {
+                statusElement.textContent = 'The clinic form is not connected yet. Please contact the clinic directly.';
+                statusElement.classList.remove('hidden');
+                return false;
+            }
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.dataset.originalText = submitButton.textContent;
+                submitButton.textContent = 'Submitting…';
+            }
+            statusElement.classList.remove('hidden');
+            statusElement.textContent = 'Sending your submission…';
+            try {
+                // Apps Script web apps do not expose a dependable CORS response to
+                // arbitrary static sites. no-cors sends a simple text/plain POST;
+                // the response is opaque, so this UI does not claim database verification.
+                await fetch(sheetsEndpoint, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                statusElement.textContent = successMessage;
+                return true;
+            } catch (error) {
+                console.error('Google Sheets submission failed:', error);
+                statusElement.textContent = 'Could not send your request. Please try again or call the clinic.';
+                return false;
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = submitButton.dataset.originalText || 'Submit';
+                }
+            }
+        }
+
+        appointmentForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitButton = this.querySelector('button[type="submit"]');
+            const payload = {
+                type: 'appointment',
+                name: document.getElementById('appt-name').value.trim(),
+                phone: document.getElementById('appt-phone').value.trim(),
+                preferredDay: document.getElementById('appt-day').value,
+                session: document.getElementById('appt-slot').value,
+                treatment: document.getElementById('appt-treatment').value
+            };
+            if (!payload.name || !/^\+?[0-9\s()-]{10,18}$/.test(payload.phone)) {
+                appointmentStatus.textContent = 'Please enter your name and a valid phone number.';
+                appointmentStatus.classList.remove('hidden');
+                return;
+            }
+            const sent = await submitToClinicSheet(
+                payload, appointmentStatus, submitButton,
+                'Your appointment request has been sent. The clinic must confirm the date and time; please call if you need an immediate confirmation.'
+            );
+            if (sent) this.reset();
         });
 
-        document.getElementById('feedback-form').addEventListener('submit', function(e) {
+        feedbackForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            document.getElementById('fb-toast').classList.remove('hidden');
-            this.reset();
-            ratingInput.value = 5;
-            paintStars(5);
+            const submitButton = this.querySelector('button[type="submit"]');
+            const payload = {
+                type: 'feedback',
+                name: document.getElementById('fb-name').value.trim(),
+                rating: Number(ratingInput.value) || 5,
+                treatment: document.getElementById('fb-treatment').value.trim(),
+                experience: document.getElementById('fb-review').value.trim()
+            };
+            const sent = await submitToClinicSheet(
+                payload, feedbackStatus, submitButton,
+                'Thank you. Your feedback submission has been sent to the clinic.'
+            );
+            if (sent) {
+                this.reset();
+                ratingInput.value = 5;
+                paintStars(5);
+            }
         });
 
         // 7. OPTIMIZED SCROLL-SYNCED 3D VIDEO
