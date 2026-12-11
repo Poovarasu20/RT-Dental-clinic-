@@ -931,55 +931,104 @@
         // 6. GOOGLE SHEETS APPOINTMENT & FEEDBACK SUBMISSIONS
         // The Apps Script URL is configured after deploying the companion .gs file.
         const sheetsEndpoint = CLINIC_CONFIG.googleAppsScriptUrl;
-        // Public review feed contains anonymous reviews rated 3–5 stars.
-        // JSONP is used only for intentionally public review content, never patient contact data.
+        // Public review feed: display only approved 3–5 star reviews anonymously.
+        // JSONP avoids cross-origin fetch restrictions on the public review endpoint.
         function loadApprovedReviews() {
             const target = document.getElementById('approved-reviews');
             if (!target || !sheetsEndpoint) return;
-            const callbackName = 'rtClinicReviews_' + Date.now();
+
+            const callbackName = 'rtClinicReviews_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+            const script = document.createElement('script');
+            let finished = false;
+
+            function showMessage(message) {
+                target.replaceChildren();
+                const box = document.createElement('div');
+                box.className = 'card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center';
+                box.textContent = message;
+                target.appendChild(box);
+            }
+
+            function cleanup() {
+                if (finished) return;
+                finished = true;
+                window.clearTimeout(loadTimer);
+                delete window[callbackName];
+                script.remove();
+            }
+
             window[callbackName] = function(result) {
+                if (finished) return;
                 try {
-                    target.replaceChildren();
-                    const reviews = (result && result.reviews) || [];
-                    if (!reviews.length) {
-                        const empty = document.createElement('div');
-                        empty.className = 'card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center';
-                        empty.textContent = 'No patient reviews have been approved for display yet.';
-                        target.appendChild(empty);
+                    if (!result || result.ok !== true || !Array.isArray(result.reviews)) {
+                        showMessage('Patient reviews are temporarily unavailable. Please check back later.');
                         return;
                     }
+
+                    const reviews = result.reviews.filter(function(review) {
+                        const rating = Number(review.rating);
+                        return Number.isFinite(rating) && rating >= 3 && rating <= 5;
+                    });
+
+                    target.replaceChildren();
+                    if (!reviews.length) {
+                        showMessage('No patient reviews have been approved for display yet.');
+                        return;
+                    }
+
                     reviews.forEach(function(review) {
                         const card = document.createElement('article');
                         card.className = 'card-clean rounded-3xl p-6 space-y-3';
+
                         const stars = document.createElement('div');
                         stars.className = 'text-amber-300 text-sm';
-                        stars.textContent = '★'.repeat(Math.max(3, Math.min(5, Number(review.rating) || 3)));
+                        stars.textContent = '★'.repeat(Number(review.rating));
+
                         const quote = document.createElement('p');
                         quote.className = 'text-sm text-slate-200 italic leading-relaxed';
-                        quote.textContent = '“' + (review.experience || '') + '”';
+                        quote.textContent = '“' + String(review.experience || '') + '”';
+
                         const name = document.createElement('span');
                         name.className = 'block font-bold text-white text-sm';
-                        name.textContent = review.name || 'Patient';
+                        name.textContent = 'Anonymous Patient';
+
                         const detail = document.createElement('div');
                         detail.className = 'pt-2 border-t border-white/10';
                         detail.appendChild(name);
+
                         if (review.treatment) {
                             const treatment = document.createElement('span');
                             treatment.className = 'text-xs text-slate-400';
-                            treatment.textContent = review.treatment;
+                            treatment.textContent = String(review.treatment);
                             detail.appendChild(treatment);
                         }
+
                         card.append(stars, quote, detail);
                         target.appendChild(card);
                     });
                 } finally {
-                    delete window[callbackName];
-                    script.remove();
+                    cleanup();
                 }
             };
-            const script = document.createElement('script');
-            script.src = sheetsEndpoint + '?action=publicReviews&callback=' + callbackName;
-            script.onerror = function() { delete window[callbackName]; script.remove(); };
+
+            script.async = true;
+            script.onerror = function() {
+                if (finished) return;
+                showMessage('Unable to load patient reviews right now. Please refresh the page or try again later.');
+                cleanup();
+            };
+
+            const separator = sheetsEndpoint.includes('?') ? '&' : '?';
+            script.src = sheetsEndpoint + separator +
+                'action=publicReviews&callback=' + encodeURIComponent(callbackName) +
+                '&_=' + Date.now();
+
+            const loadTimer = window.setTimeout(function() {
+                if (finished) return;
+                showMessage('Patient reviews are taking too long to load. Please refresh the page.');
+                cleanup();
+            }, 12000);
+
             document.head.appendChild(script);
         }
         loadApprovedReviews();
