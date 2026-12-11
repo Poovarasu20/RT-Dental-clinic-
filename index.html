@@ -539,7 +539,7 @@
                 </div>
 
                 <div id="approved-reviews" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6" aria-live="polite">
-                    <div class="card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center">Patient reviews rated 3 stars or above will appear here anonymously.</div>
+                    <div class="card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center">Top 4 and 5 star patient reviews will appear here.</div>
                 </div>
             </div>
 
@@ -559,7 +559,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-200 mb-1">Mobile / WhatsApp *</label>
-                                <input type="tel" id="appt-phone" required minlength="10" placeholder="10-digit number" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                                <input type="tel" id="appt-phone" required maxlength="10" pattern="\d{10}" inputmode="numeric" placeholder="10-digit mobile number" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
                             </div>
                         </div>
 
@@ -601,7 +601,7 @@
                         <span class="eyebrow-teal">Google Sheets &amp; Excel Feedback</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Share Patient Feedback</h3>
                         <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                            Feedback is saved to the clinic’s private Google Sheet. Reviews rated 3 stars or above may appear publicly. Your name is shown only if you explicitly choose to share it.
+                            Feedback is saved to the clinic’s private Google Sheet. Top 6 reviews rated 4 or 5 stars appear publicly. Your name is shown only if you explicitly choose to share it.
                         </p>
                     </div>
 
@@ -647,7 +647,7 @@
                             <textarea id="fb-review" rows="3" required placeholder="Share your experience with Dr. N. Revathi..." class="dark-input w-full px-4 py-3 rounded-xl text-sm"></textarea>
                         </div>
                         <label class="flex items-start gap-2 text-xs text-slate-300 leading-relaxed"><input type="checkbox" id="fb-name-consent" class="mt-0.5 accent-teal-500"><span>I agree to display my name publicly with my review. If unchecked, my review will appear as “Anonymous Patient”.</span></label>
-                        <p class="text-xs text-slate-400 leading-relaxed">Reviews rated 3 stars or above may appear on this website. You can leave the box unchecked to keep your name private. You may contact the clinic to request removal.</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">Up to 6 top reviews rated 4 or 5 stars may appear on this website. You can leave the box unchecked to keep your name private. You may contact the clinic to request removal.</p>
 
                         <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition">
                             Submit Feedback
@@ -930,10 +930,24 @@
         }
 
         // 6. GOOGLE SHEETS APPOINTMENT & FEEDBACK SUBMISSIONS
-        // The Apps Script URL is configured after deploying the companion .gs file.
         const sheetsEndpoint = CLINIC_CONFIG.googleAppsScriptUrl;
-        // Public review feed: display only approved 3–5 star reviews anonymously.
-        // JSONP avoids cross-origin fetch restrictions on the public review endpoint.
+        const MAX_PUBLIC_REVIEWS = 6;
+
+        function rankAndLimitReviews(rawReviews) {
+            const eligible = rawReviews.filter(function(review) {
+                const rating = Number(review.rating);
+                return rating === 4 || rating === 5;
+            });
+
+            eligible.sort(function(a, b) {
+                const ratingDiff = Number(b.rating) - Number(a.rating);
+                if (ratingDiff !== 0) return ratingDiff;
+                return String(b.experience || '').length - String(a.experience || '').length;
+            });
+
+            return eligible.slice(0, MAX_PUBLIC_REVIEWS);
+        }
+
         function loadApprovedReviews() {
             const target = document.getElementById('approved-reviews');
             if (!target || !sheetsEndpoint) return;
@@ -966,14 +980,10 @@
                         return;
                     }
 
-                    const reviews = result.reviews.filter(function(review) {
-                        const rating = Number(review.rating);
-                        return Number.isFinite(rating) && rating >= 3 && rating <= 5;
-                    });
-
+                    const reviews = rankAndLimitReviews(result.reviews);
                     target.replaceChildren();
                     if (!reviews.length) {
-                        showMessage('No patient reviews have been approved for display yet.');
+                        showMessage('Top 4 and 5 star patient reviews will appear here.');
                         return;
                     }
 
@@ -1033,11 +1043,20 @@
             document.head.appendChild(script);
         }
         loadApprovedReviews();
+
         const appointmentForm = document.getElementById('appointment-form');
         const feedbackForm = document.getElementById('feedback-form');
         const appointmentStatus = document.getElementById('appointment-status');
         const feedbackStatus = document.getElementById('fb-toast');
         const appointmentDateInput = document.getElementById('appt-date');
+        const appointmentPhoneInput = document.getElementById('appt-phone');
+
+        if (appointmentPhoneInput) {
+            appointmentPhoneInput.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g, '').slice(0, 10);
+            });
+        }
+
         if (appointmentDateInput) {
             const today = new Date();
             const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -1068,15 +1087,16 @@
             statusElement.classList.remove('hidden');
             statusElement.textContent = 'Sending your submission…';
             try {
-                // Apps Script web apps do not expose a dependable CORS response to
-                // arbitrary static sites. no-cors sends a simple text/plain POST;
-                // the response is opaque, so this UI does not claim database verification.
-                await fetch(sheetsEndpoint, {
+                const response = await fetch(sheetsEndpoint, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
+                const result = await response.json();
+                if (!result || result.ok !== true) {
+                    statusElement.textContent = (result && result.error) || 'Could not complete your request.';
+                    return false;
+                }
                 statusElement.textContent = successMessage;
                 return true;
             } catch (error) {
@@ -1094,16 +1114,18 @@
         appointmentForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             const submitButton = this.querySelector('button[type="submit"]');
+            const rawPhone = document.getElementById('appt-phone').value.trim();
+            const phoneDigits = rawPhone.replace(/\D/g, '');
             const payload = {
                 type: 'appointment',
                 name: document.getElementById('appt-name').value.trim(),
-                phone: document.getElementById('appt-phone').value.trim(),
+                phone: phoneDigits,
                 appointmentDate: document.getElementById('appt-date').value,
                 session: document.getElementById('appt-slot').value,
                 treatment: document.getElementById('appt-treatment').value
             };
-            if (!payload.name || !/^\+?[0-9\s()-]{10,18}$/.test(payload.phone) || !payload.appointmentDate) {
-                appointmentStatus.textContent = 'Please enter your name, a valid phone number, and an appointment date.';
+            if (!payload.name || !/^\d{10}$/.test(phoneDigits) || !payload.appointmentDate) {
+                appointmentStatus.textContent = 'Please enter your name, a valid 10-digit mobile number, and an appointment date.';
                 appointmentStatus.classList.remove('hidden');
                 return;
             }
@@ -1133,6 +1155,9 @@
                 this.reset();
                 ratingInput.value = 5;
                 paintStars(5);
+                if (payload.rating === 4 || payload.rating === 5) {
+                    loadApprovedReviews();
+                }
             }
         });
 
