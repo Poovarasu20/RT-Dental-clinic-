@@ -601,7 +601,7 @@
                         <span class="eyebrow-teal">Google Sheets &amp; Excel Feedback</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Share Patient Feedback</h3>
                         <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                            Feedback is saved to the clinic’s private Google Sheet. Reviews rated 3 stars or above may appear here anonymously. Your name is kept private.
+                            Feedback is saved to the clinic’s private Google Sheet. Reviews rated 3 stars or above may appear publicly. Your name is shown only if you explicitly choose to share it.
                         </p>
                     </div>
 
@@ -646,7 +646,8 @@
                             <label class="block text-xs font-semibold text-slate-200 mb-1">Your Experience *</label>
                             <textarea id="fb-review" rows="3" required placeholder="Share your experience with Dr. N. Revathi..." class="dark-input w-full px-4 py-3 rounded-xl text-sm"></textarea>
                         </div>
-                        <p class="text-xs text-slate-400 leading-relaxed">By submitting, you understand that feedback rated 3 stars or above may be displayed publicly on this website without your name. Your name remains private in the clinic’s Google Sheet. You may contact the clinic to request removal.</p>
+                        <label class="flex items-start gap-2 text-xs text-slate-300 leading-relaxed"><input type="checkbox" id="fb-name-consent" class="mt-0.5 accent-teal-500"><span>I agree to display my name publicly with my review. If unchecked, my review will appear as “Anonymous Patient”.</span></label>
+                        <p class="text-xs text-slate-400 leading-relaxed">Reviews rated 3 stars or above may appear on this website. You can leave the box unchecked to keep your name private. You may contact the clinic to request removal.</p>
 
                         <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition">
                             Submit Feedback
@@ -990,7 +991,7 @@
 
                         const name = document.createElement('span');
                         name.className = 'block font-bold text-white text-sm';
-                        name.textContent = 'Anonymous Patient';
+                        name.textContent = review.displayName || 'Anonymous Patient';
 
                         const detail = document.createElement('div');
                         detail.className = 'pt-2 border-t border-white/10';
@@ -1122,7 +1123,7 @@
                 rating: Number(ratingInput.value) || 5,
                 treatment: document.getElementById('fb-treatment').value.trim(),
                 experience: document.getElementById('fb-review').value.trim(),
-                // Publication is automatic for ratings of 3–5; the public feed never exposes patient names.
+                displayNameConsent: document.getElementById('fb-name-consent').checked,
             };
             const sent = await submitToClinicSheet(
                 payload, feedbackStatus, submitButton,
