@@ -1,17 +1,16 @@
 /**
  * RT Dental Clinic - Google Sheets form receiver
- * Deploy as a Web App (execute as you; access: anyone).
- * The spreadsheet itself must remain private to clinic staff.
+ * Deploy as a Web App (execute as: Me; Who has access: Anyone).
+ * Whenever you edit this script, choose Deploy > Manage deployments > Edit (pencil) > New version > Deploy.
  */
 
 const APPOINTMENT_HEADERS = [
-  'Submitted At', 'Patient Name', 'Phone', 'Preferred Day', 'Session', 'Treatment / Concern', 'Status', 'Appointment Date'
+  'Submitted At', 'Patient Name', 'Phone', 'Appointment Date', 'Preferred Day', 'Session', 'Treatment / Concern', 'Status'
 ];
 const FEEDBACK_HEADERS = [
-  'Submitted At', 'Patient Name (Private)', 'Rating', 'Treatment Visited For', 'Experience', 'Auto Publish (4–5 Stars)', 'Publication Status', 'Display Name Consent'
+  'Submitted At', 'Patient Name (Private)', 'Rating', 'Treatment Visited For', 'Experience', 'Auto Publish (3–5 Stars)', 'Publication Status', 'Display Name Consent'
 ];
 const DAILY_SESSION_LIMIT = 10;
-const MAX_PUBLIC_REVIEWS = 6;
 const ALLOWED_SESSIONS = [
   'Morning (9:30 AM – 12:30 PM)',
   'Evening (5:30 PM – 8:30 PM)'
@@ -27,190 +26,245 @@ function setupClinicSheets() {
   Logger.log('Setup complete. Spreadsheet: ' + active.getUrl());
 }
 
+function getClinicSpreadsheet_() {
+  const ssId = PropertiesService.getScriptProperties().getProperty('CLINIC_SPREADSHEET_ID');
+  if (ssId) return SpreadsheetApp.openById(ssId);
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) {
+    PropertiesService.getScriptProperties().setProperty('CLINIC_SPREADSHEET_ID', active.getId());
+    return active;
+  }
+  throw new Error('Run setupClinicSheets() once in Apps Script before accepting submissions.');
+}
+
 function doGet(e) {
   const params = (e && e.parameter) || {};
-  if (params.action === 'publicReviews') return publicReviews_(params.callback || '');
+  const action = String(params.action || '');
+  const callback = String(params.callback || '');
+
+  if (action === 'publicReviews') return publicReviews_(callback);
+  if (action === 'checkAvailability') return checkAvailabilityJsonp_(params, callback);
+  if (action === 'submitAppointment') return handleAppointmentJsonp_(params, callback);
+  if (action === 'submitFeedback') return handleFeedbackJsonp_(params, callback);
+
   return json_({ ok: true, service: 'RT Dental Clinic form receiver', message: 'Endpoint is online.' });
 }
 
-// Only top 6 published 4–5 star reviews are returned. Names are exposed only with explicit display consent.
-function publicReviews_(callback) {
-  const safeCallback = /^[A-Za-z_$][0-9A-Za-z_$]{0,80}$/.test(callback) ? callback : '';
-  if (!safeCallback) return ContentService.createTextOutput('/* Invalid callback */').setMimeType(ContentService.MimeType.JAVASCRIPT);
+function doPost(e) {
   try {
-    const ssId = PropertiesService.getScriptProperties().getProperty('CLINIC_SPREADSHEET_ID');
-    if (!ssId) throw new Error('Spreadsheet is not configured.');
-    const ss = SpreadsheetApp.openById(ssId);
+    if (!e || !e.postData || !e.postData.contents) throw new Error('Empty request.');
+    const data = JSON.parse(e.postData.contents);
+    if (data.type === 'appointment') return json_(processAppointment_(data));
+    if (data.type === 'feedback') return json_(processFeedback_(data));
+    throw new Error('Unknown submission type.');
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function jsonpResponse_(callback, payload) {
+  const safeCallback = /^[A-Za-z_$][0-9A-Za-z_$]{0,80}$/.test(callback) ? callback : '';
+  if (!safeCallback) {
+    return ContentService.createTextOutput('/* Invalid callback */').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(safeCallback + '(' + JSON.stringify(payload) + ');')
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+// Returns approved 3–5 star reviews (max 6 most recent).
+function publicReviews_(callback) {
+  try {
+    const ss = getClinicSpreadsheet_();
     const sheet = ensureSheet_(ss, 'Feedback', FEEDBACK_HEADERS);
     const lastRow = sheet.getLastRow();
-    const candidates = [];
-
+    const reviews = [];
     if (lastRow >= 2) {
       const rows = sheet.getRange(2, 1, lastRow - 1, FEEDBACK_HEADERS.length).getValues();
-      rows.forEach(function(row, idx) {
+      rows.forEach(function(row) {
         const rating = Number(row[2]);
-        const publication = String(row[6] || '').trim().toLowerCase();
-        const experience = String(row[4] || '').trim();
-        if ((rating === 4 || rating === 5) && publication === 'published' && experience) {
+        const publication = String(row[6] || '').toLowerCase();
+        if (rating >= 3 && rating <= 5 && publication === 'published') {
           const nameConsent = String(row[7] || '').toLowerCase() === 'true';
           const patientName = nameConsent ? String(row[1] || '').trim() : '';
-          const submittedTime = row[0] instanceof Date ? row[0].getTime() : idx;
-          candidates.push({
+          reviews.push({
             displayName: patientName || 'Anonymous Patient',
             rating: rating,
-            treatment: String(row[3] || '').trim(),
-            experience: experience,
-            _submittedTime: submittedTime
+            treatment: String(row[3] || ''),
+            experience: String(row[4] || '')
           });
         }
       });
     }
-
-    // Rank best reviews first: higher star rating (5 > 4), then more detailed experience, then newer submission.
-    candidates.sort(function(a, b) {
-      if (b.rating !== a.rating) return b.rating - a.rating;
-      if (b.experience.length !== a.experience.length) return b.experience.length - a.experience.length;
-      return b._submittedTime - a._submittedTime;
-    });
-
-    const topReviews = candidates.slice(0, MAX_PUBLIC_REVIEWS).map(function(item) {
-      return {
-        displayName: item.displayName,
-        rating: item.rating,
-        treatment: item.treatment,
-        experience: item.experience
-      };
-    });
-
-    return ContentService.createTextOutput(
-      safeCallback + '(' + JSON.stringify({ ok: true, reviews: topReviews }) + ');'
-    ).setMimeType(ContentService.MimeType.JAVASCRIPT);
+    const latestSix = reviews.slice(-6).reverse();
+    return jsonpResponse_(callback, { ok: true, reviews: latestSix });
   } catch (err) {
-    return ContentService.createTextOutput(
-      safeCallback + '(' + JSON.stringify({ ok: false, reviews: [], error: 'Reviews unavailable' }) + ');'
-    ).setMimeType(ContentService.MimeType.JAVASCRIPT);
+    return jsonpResponse_(callback, { ok: false, reviews: [], error: 'Reviews unavailable' });
   }
 }
 
-function normalizeSessionKey_(sessionValue) {
-  const s = String(sessionValue || '').toLowerCase();
-  if (s.indexOf('morning') !== -1 || s.indexOf('9:30') !== -1) return 'morning';
-  if (s.indexOf('evening') !== -1 || s.indexOf('5:30') !== -1) return 'evening';
-  return s.trim();
+function checkAvailabilityJsonp_(params, callback) {
+  try {
+    const ss = getClinicSpreadsheet_();
+    const appointmentDate = clean_(params.appointmentDate, 10);
+    if (!isValidClinicDate_(appointmentDate, ss.getSpreadsheetTimeZone())) {
+      return jsonpResponse_(callback, { ok: false, error: 'Invalid date' });
+    }
+    const sheet = ensureSheet_(ss, 'Appointments', APPOINTMENT_HEADERS);
+    const counts = countSessionBookings_(sheet, appointmentDate, ss.getSpreadsheetTimeZone());
+    return jsonpResponse_(callback, {
+      ok: true,
+      appointmentDate: appointmentDate,
+      slots: {
+        morningBooked: counts.morning,
+        morningRemaining: Math.max(0, DAILY_SESSION_LIMIT - counts.morning),
+        eveningBooked: counts.evening,
+        eveningRemaining: Math.max(0, DAILY_SESSION_LIMIT - counts.evening)
+      }
+    });
+  } catch (err) {
+    return jsonpResponse_(callback, { ok: false, error: String(err && err.message ? err.message : err) });
+  }
 }
 
-function doPost(e) {
+function handleAppointmentJsonp_(params, callback) {
+  return jsonpResponse_(callback, processAppointment_(params));
+}
+
+function handleFeedbackJsonp_(params, callback) {
+  return jsonpResponse_(callback, processFeedback_(params));
+}
+
+function processAppointment_(data) {
   const lock = LockService.getScriptLock();
   let locked = false;
   try {
-    if (!e || !e.postData || !e.postData.contents) throw new Error('Empty request.');
-    const data = JSON.parse(e.postData.contents);
-    const ssId = PropertiesService.getScriptProperties().getProperty('CLINIC_SPREADSHEET_ID');
-    if (!ssId) throw new Error('Run setupClinicSheets() before accepting submissions.');
-    const ss = SpreadsheetApp.openById(ssId);
-    const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone() || 'Asia/Kolkata';
+    const ss = getClinicSpreadsheet_();
+    const name = clean_(data.name, 100);
+    const phone = clean_(data.phone, 24).replace(/\D/g, '');
+    const appointmentDate = clean_(data.appointmentDate, 10);
+    const session = clean_(data.session, 80);
+    const treatment = clean_(data.treatment, 160);
+
+    if (!name || !/^\d{10}$/.test(phone)) {
+      throw new Error('Please provide your name and a valid 10-digit mobile number.');
+    }
+    if (!isValidClinicDate_(appointmentDate, ss.getSpreadsheetTimeZone())) {
+      throw new Error('Choose a valid future date from Monday to Saturday.');
+    }
+    if (ALLOWED_SESSIONS.indexOf(session) === -1) {
+      throw new Error('Choose a valid appointment session.');
+    }
+
+    lock.waitLock(15000);
+    locked = true;
+
+    const sheet = ensureSheet_(ss, 'Appointments', APPOINTMENT_HEADERS);
+    const counts = countSessionBookings_(sheet, appointmentDate, ss.getSpreadsheetTimeZone());
+    const currentCount = session === ALLOWED_SESSIONS[0] ? counts.morning : counts.evening;
+
+    if (currentCount >= DAILY_SESSION_LIMIT) {
+      return {
+        ok: false,
+        error: 'All 10 slots for ' + session + ' on ' + appointmentDate + ' are already booked. Please choose another session or date.'
+      };
+    }
+
+    const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(appointmentDate + 'T00:00:00Z').getUTCDay()];
     const now = new Date();
 
-    if (data.type === 'appointment') {
-      const name = clean_(data.name, 100);
-      const rawPhone = clean_(data.phone, 30);
-      const digitsOnlyPhone = rawPhone.replace(/\D/g, '');
-      const appointmentDate = clean_(data.appointmentDate, 10);
-      const session = clean_(data.session, 80);
-      const treatment = clean_(data.treatment, 160);
+    // Columns: 1=Submitted At, 2=Patient Name, 3=Phone, 4=Appointment Date, 5=Preferred Day, 6=Session, 7=Treatment / Concern, 8=Status
+    sheet.appendRow([
+      now,
+      safeCell_(name),
+      safeCell_(phone),
+      appointmentDate,
+      dayName,
+      safeCell_(session),
+      safeCell_(treatment),
+      'Pending'
+    ]);
+    SpreadsheetApp.flush();
 
-      if (!name) throw new Error('Please provide patient name.');
-      if (!/^\d{10}$/.test(digitsOnlyPhone)) {
-        throw new Error('Mobile number must be exactly 10 digits.');
-      }
-      if (!isValidClinicDate_(appointmentDate, tz)) {
-        throw new Error('Choose a valid date from Monday to Saturday.');
-      }
-      if (ALLOWED_SESSIONS.indexOf(session) === -1) {
-        throw new Error('Choose a valid appointment session.');
-      }
-
-      const targetSessionKey = normalizeSessionKey_(session);
-
-      lock.waitLock(15000);
-      locked = true;
-      const sheet = ensureSheet_(ss, 'Appointments', APPOINTMENT_HEADERS);
-      const lastRow = sheet.getLastRow();
-      let count = 0;
-
-      if (lastRow >= 2) {
-        const rows = sheet.getRange(2, 1, lastRow - 1, APPOINTMENT_HEADERS.length).getValues();
-        rows.forEach(function(row) {
-          const rowDate = normalizeDate_(row[7], tz);
-          const rowSessionKey = normalizeSessionKey_(row[4]);
-          const status = String(row[6] || 'Pending').trim().toLowerCase();
-          if (rowDate === appointmentDate && rowSessionKey === targetSessionKey && status !== 'cancelled') {
-            count++;
-          }
-        });
-      }
-
-      if (count >= DAILY_SESSION_LIMIT) {
-        return json_({
-          ok: false,
-          error: 'Maximum 10 bookings reached for this session on ' + appointmentDate + '. Please choose the other session or another date.'
-        });
-      }
-
-      const parts = appointmentDate.split('-').map(Number);
-      const utcDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-      const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][utcDate.getUTCDay()];
-
-      // Store Appointment Date explicitly as text ('YYYY-MM-DD) so Sheets never shifts it across timezones.
-      sheet.appendRow([
-        now,
-        safeCell_(name),
-        "'" + digitsOnlyPhone,
-        dayName,
-        safeCell_(session),
-        safeCell_(treatment),
-        'Pending',
-        "'" + appointmentDate
-      ]);
-
-      return json_({ ok: true, type: 'appointment', remaining: DAILY_SESSION_LIMIT - count - 1 });
-    }
-
-    if (data.type === 'feedback') {
-      const name = clean_(data.name, 100);
-      const rating = Number(data.rating);
-      const treatment = clean_(data.treatment, 160);
-      const experience = clean_(data.experience, 2000);
-      if (!name || !Number.isInteger(rating) || rating < 1 || rating > 5 || !experience) {
-        throw new Error('Please provide a name, rating from 1 to 5, and feedback.');
-      }
-      lock.waitLock(15000);
-      locked = true;
-      const sheet = ensureSheet_(ss, 'Feedback', FEEDBACK_HEADERS);
-      const autoPublish = rating >= 4;
-      const publicationStatus = autoPublish ? 'Published' : 'Private';
-      const displayNameConsent = data.displayNameConsent === true;
-      sheet.appendRow([
-        now,
-        safeCell_(name),
-        rating,
-        safeCell_(treatment),
-        safeCell_(experience),
-        autoPublish,
-        publicationStatus,
-        displayNameConsent
-      ]);
-      return json_({ ok: true, type: 'feedback', publicationStatus: publicationStatus });
-    }
-
-    throw new Error('Unknown submission type.');
+    return {
+      ok: true,
+      type: 'appointment',
+      remaining: DAILY_SESSION_LIMIT - currentCount - 1
+    };
   } catch (err) {
-    return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+    return { ok: false, error: String(err && err.message ? err.message : err) };
   } finally {
     if (locked) {
       try { lock.releaseLock(); } catch (_) {}
     }
   }
+}
+
+function processFeedback_(data) {
+  const lock = LockService.getScriptLock();
+  let locked = false;
+  try {
+    const ss = getClinicSpreadsheet_();
+    const name = clean_(data.name, 100);
+    const rating = Number(data.rating);
+    const treatment = clean_(data.treatment, 160);
+    const experience = clean_(data.experience, 2000);
+    if (!name || !Number.isInteger(rating) || rating < 1 || rating > 5 || !experience) {
+      throw new Error('Please provide a name, rating from 1 to 5, and feedback.');
+    }
+
+    lock.waitLock(15000);
+    locked = true;
+
+    const sheet = ensureSheet_(ss, 'Feedback', FEEDBACK_HEADERS);
+    const autoPublish = rating >= 3;
+    const publicationStatus = autoPublish ? 'Published' : 'Private';
+    const displayNameConsent = String(data.displayNameConsent).toLowerCase() === 'true';
+    sheet.appendRow([
+      new Date(),
+      safeCell_(name),
+      rating,
+      safeCell_(treatment),
+      safeCell_(experience),
+      autoPublish,
+      publicationStatus,
+      displayNameConsent
+    ]);
+    SpreadsheetApp.flush();
+
+    return { ok: true, type: 'feedback', publicationStatus: publicationStatus };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  } finally {
+    if (locked) {
+      try { lock.releaseLock(); } catch (_) {}
+    }
+  }
+}
+
+function countSessionBookings_(sheet, targetDate, timeZone) {
+  let morning = 0;
+  let evening = 0;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { morning: 0, evening: 0 };
+
+  const numCols = Math.max(sheet.getLastColumn(), APPOINTMENT_HEADERS.length);
+  const headers = sheet.getRange(1, 1, 1, numCols).getValues()[0].map(function(h) { return String(h || '').trim(); });
+  const dateColIdx = headers.indexOf('Appointment Date');
+  const sessionColIdx = headers.indexOf('Session');
+  const statusColIdx = headers.indexOf('Status');
+
+  const rows = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
+  rows.forEach(function(row) {
+    const rowDate = normalizeDate_(dateColIdx >= 0 ? row[dateColIdx] : row[3], timeZone);
+    const rowSession = String((sessionColIdx >= 0 ? row[sessionColIdx] : row[5]) || '').trim();
+    const status = String((statusColIdx >= 0 ? row[statusColIdx] : row[7]) || 'Pending').trim().toLowerCase();
+
+    if (rowDate === targetDate && status !== 'cancelled') {
+      if (rowSession === ALLOWED_SESSIONS[0]) morning++;
+      else if (rowSession === ALLOWED_SESSIONS[1]) evening++;
+    }
+  });
+  return { morning: morning, evening: evening };
 }
 
 function isValidClinicDate_(value, timeZone) {
@@ -219,13 +273,16 @@ function isValidClinicDate_(value, timeZone) {
   const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
   if (date.getUTCFullYear() !== parts[0] || date.getUTCMonth() !== parts[1] - 1 || date.getUTCDate() !== parts[2]) return false;
   if (date.getUTCDay() === 0) return false; // Sunday closed
-  const today = Utilities.formatDate(new Date(), timeZone, 'yyyy-MM-dd');
+  const today = Utilities.formatDate(new Date(), timeZone || Session.getScriptTimeZone(), 'yyyy-MM-dd');
   return value >= today;
 }
 
 function normalizeDate_(value, timeZone) {
-  if (value instanceof Date) return Utilities.formatDate(value, timeZone, 'yyyy-MM-dd');
-  return String(value || '').replace(/^'/, '').trim().slice(0, 10);
+  if (!value) return '';
+  if (value instanceof Date) return Utilities.formatDate(value, timeZone || Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const str = String(value).trim();
+  if (str.includes('T')) return str.split('T')[0];
+  return str.slice(0, 10);
 }
 
 function ensureSheet_(ss, name, headers) {

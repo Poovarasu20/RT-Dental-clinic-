@@ -256,7 +256,7 @@
         </div>
     </header>
 
-    <!-- 1. HERO SECTION (Clean Autoplaying Video Only — No Controls, Timeline, or Extra Text) -->
+    <!-- 1. HERO SECTION -->
     <section id="top" class="hero-band min-h-[88vh] sm:min-h-[92vh] flex items-center py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-5 sm:space-y-6 reveal-up">
@@ -539,7 +539,7 @@
                 </div>
 
                 <div id="approved-reviews" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6" aria-live="polite">
-                    <div class="card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center">Top 4 and 5 star patient reviews will appear here.</div>
+                    <div class="card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center">Patient reviews rated 3 stars or above will appear here anonymously.</div>
                 </div>
             </div>
 
@@ -559,7 +559,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-200 mb-1">Mobile / WhatsApp *</label>
-                                <input type="tel" id="appt-phone" required maxlength="10" pattern="\d{10}" inputmode="numeric" placeholder="10-digit mobile number" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                                <input type="tel" id="appt-phone" required minlength="10" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="10-digit number" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
                             </div>
                         </div>
 
@@ -575,6 +575,7 @@
                                     <option value="Morning (9:30 AM – 12:30 PM)">Morning (9:30 AM – 12:30 PM)</option>
                                     <option value="Evening (5:30 PM – 8:30 PM)">Evening (5:30 PM – 8:30 PM)</option>
                                 </select>
+                                <p id="slot-availability-hint" class="text-[11px] text-teal-300 mt-1"></p>
                             </div>
                         </div>
 
@@ -601,7 +602,7 @@
                         <span class="eyebrow-teal">Google Sheets &amp; Excel Feedback</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Share Patient Feedback</h3>
                         <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                            Feedback is saved to the clinic’s private Google Sheet. Top 6 reviews rated 4 or 5 stars appear publicly. Your name is shown only if you explicitly choose to share it.
+                            Feedback is saved to the clinic’s private Google Sheet. Reviews rated 3 stars or above may appear publicly. Your name is shown only if you explicitly choose to share it.
                         </p>
                     </div>
 
@@ -647,7 +648,7 @@
                             <textarea id="fb-review" rows="3" required placeholder="Share your experience with Dr. N. Revathi..." class="dark-input w-full px-4 py-3 rounded-xl text-sm"></textarea>
                         </div>
                         <label class="flex items-start gap-2 text-xs text-slate-300 leading-relaxed"><input type="checkbox" id="fb-name-consent" class="mt-0.5 accent-teal-500"><span>I agree to display my name publicly with my review. If unchecked, my review will appear as “Anonymous Patient”.</span></label>
-                        <p class="text-xs text-slate-400 leading-relaxed">Up to 6 top reviews rated 4 or 5 stars may appear on this website. You can leave the box unchecked to keep your name private. You may contact the clinic to request removal.</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">Reviews rated 3 stars or above may appear on this website. You can leave the box unchecked to keep your name private. You may contact the clinic to request removal.</p>
 
                         <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition">
                             Submit Feedback
@@ -795,7 +796,7 @@
             link.addEventListener('click', () => toggleDrawer(true));
         });
 
-        // 2. SMOOTH MOUSE WHEEL SCROLLING (Responsive & Tightly Synced)
+        // 2. SMOOTH MOUSE WHEEL SCROLLING
         const hasGsap = typeof window.gsap !== 'undefined';
         const hasScrollTrigger = hasGsap && typeof window.ScrollTrigger !== 'undefined';
         const hasLenis = typeof window.Lenis !== 'undefined';
@@ -843,7 +844,7 @@
             });
         });
 
-        // 3. WHATSAPP CONTACT LINKS (appointment submissions do not use WhatsApp)
+        // 3. WHATSAPP CONTACT LINKS
         const defaultWaText = encodeURIComponent("Hello RT Dental Clinic (Dr. N. Revathi), I would like to enquire about the clinic.");
         const waHref = `https://wa.me/${CLINIC_CONFIG.whatsappNumber}?text=${defaultWaText}`;
         ['topbar-wa', 'nav-wa', 'drawer-wa', 'hero-wa', 'contact-wa', 'floating-wa'].forEach(id => {
@@ -929,32 +930,57 @@
             });
         }
 
-        // 6. GOOGLE SHEETS APPOINTMENT & FEEDBACK SUBMISSIONS
+        // 6. GOOGLE SHEETS JSONP HELPER (Reads real server response across origins!)
         const sheetsEndpoint = CLINIC_CONFIG.googleAppsScriptUrl;
-        const MAX_PUBLIC_REVIEWS = 6;
 
-        function rankAndLimitReviews(rawReviews) {
-            const eligible = rawReviews.filter(function(review) {
-                const rating = Number(review.rating);
-                return rating === 4 || rating === 5;
+        function callAppsScriptJsonp(params) {
+            return new Promise((resolve, reject) => {
+                if (!sheetsEndpoint || sheetsEndpoint.includes('PASTE_YOUR_')) {
+                    reject(new Error('The clinic form is not connected yet. Please contact the clinic directly.'));
+                    return;
+                }
+                const callbackName = 'rtClinicCb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+                const script = document.createElement('script');
+                let settled = false;
+
+                function cleanup() {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    delete window[callbackName];
+                    script.remove();
+                }
+
+                window[callbackName] = function(result) {
+                    cleanup();
+                    resolve(result);
+                };
+
+                script.async = true;
+                script.onerror = function() {
+                    cleanup();
+                    reject(new Error('Could not connect to the clinic server. Please try again or call the clinic.'));
+                };
+
+                const search = new URLSearchParams(params);
+                search.set('callback', callbackName);
+                search.set('_', String(Date.now()));
+                const separator = sheetsEndpoint.includes('?') ? '&' : '?';
+                script.src = sheetsEndpoint + separator + search.toString();
+
+                const timer = window.setTimeout(function() {
+                    cleanup();
+                    reject(new Error('Request timed out. Please try again or call the clinic.'));
+                }, 15000);
+
+                document.head.appendChild(script);
             });
-
-            eligible.sort(function(a, b) {
-                const ratingDiff = Number(b.rating) - Number(a.rating);
-                if (ratingDiff !== 0) return ratingDiff;
-                return String(b.experience || '').length - String(a.experience || '').length;
-            });
-
-            return eligible.slice(0, MAX_PUBLIC_REVIEWS);
         }
 
-        function loadApprovedReviews() {
+        // Load Approved Reviews
+        async function loadApprovedReviews() {
             const target = document.getElementById('approved-reviews');
             if (!target || !sheetsEndpoint) return;
-
-            const callbackName = 'rtClinicReviews_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-            const script = document.createElement('script');
-            let finished = false;
 
             function showMessage(message) {
                 target.replaceChildren();
@@ -964,97 +990,135 @@
                 target.appendChild(box);
             }
 
-            function cleanup() {
-                if (finished) return;
-                finished = true;
-                window.clearTimeout(loadTimer);
-                delete window[callbackName];
-                script.remove();
-            }
-
-            window[callbackName] = function(result) {
-                if (finished) return;
-                try {
-                    if (!result || result.ok !== true || !Array.isArray(result.reviews)) {
-                        showMessage('Patient reviews are temporarily unavailable. Please check back later.');
-                        return;
-                    }
-
-                    const reviews = rankAndLimitReviews(result.reviews);
-                    target.replaceChildren();
-                    if (!reviews.length) {
-                        showMessage('Top 4 and 5 star patient reviews will appear here.');
-                        return;
-                    }
-
-                    reviews.forEach(function(review) {
-                        const card = document.createElement('article');
-                        card.className = 'card-clean rounded-3xl p-6 space-y-3';
-
-                        const stars = document.createElement('div');
-                        stars.className = 'text-amber-300 text-sm';
-                        stars.textContent = '★'.repeat(Number(review.rating));
-
-                        const quote = document.createElement('p');
-                        quote.className = 'text-sm text-slate-200 italic leading-relaxed';
-                        quote.textContent = '“' + String(review.experience || '') + '”';
-
-                        const name = document.createElement('span');
-                        name.className = 'block font-bold text-white text-sm';
-                        name.textContent = review.displayName || 'Anonymous Patient';
-
-                        const detail = document.createElement('div');
-                        detail.className = 'pt-2 border-t border-white/10';
-                        detail.appendChild(name);
-
-                        if (review.treatment) {
-                            const treatment = document.createElement('span');
-                            treatment.className = 'text-xs text-slate-400';
-                            treatment.textContent = String(review.treatment);
-                            detail.appendChild(treatment);
-                        }
-
-                        card.append(stars, quote, detail);
-                        target.appendChild(card);
-                    });
-                } finally {
-                    cleanup();
+            try {
+                const result = await callAppsScriptJsonp({ action: 'publicReviews' });
+                if (!result || result.ok !== true || !Array.isArray(result.reviews)) {
+                    showMessage('Patient reviews are temporarily unavailable. Please check back later.');
+                    return;
                 }
-            };
 
-            script.async = true;
-            script.onerror = function() {
-                if (finished) return;
+                const reviews = result.reviews.filter(function(review) {
+                    const rating = Number(review.rating);
+                    return Number.isFinite(rating) && rating >= 3 && rating <= 5;
+                });
+
+                target.replaceChildren();
+                if (!reviews.length) {
+                    showMessage('No patient reviews have been approved for display yet.');
+                    return;
+                }
+
+                reviews.forEach(function(review) {
+                    const card = document.createElement('article');
+                    card.className = 'card-clean rounded-3xl p-6 space-y-3';
+
+                    const stars = document.createElement('div');
+                    stars.className = 'text-amber-300 text-sm';
+                    stars.textContent = '★'.repeat(Number(review.rating));
+
+                    const quote = document.createElement('p');
+                    quote.className = 'text-sm text-slate-200 italic leading-relaxed';
+                    quote.textContent = '“' + String(review.experience || '') + '”';
+
+                    const name = document.createElement('span');
+                    name.className = 'block font-bold text-white text-sm';
+                    name.textContent = review.displayName || 'Anonymous Patient';
+
+                    const detail = document.createElement('div');
+                    detail.className = 'pt-2 border-t border-white/10';
+                    detail.appendChild(name);
+
+                    if (review.treatment) {
+                        const treatment = document.createElement('span');
+                        treatment.className = 'text-xs text-slate-400';
+                        treatment.textContent = String(review.treatment);
+                        detail.appendChild(treatment);
+                    }
+
+                    card.append(stars, quote, detail);
+                    target.appendChild(card);
+                });
+            } catch (err) {
                 showMessage('Unable to load patient reviews right now. Please refresh the page or try again later.');
-                cleanup();
-            };
-
-            const separator = sheetsEndpoint.includes('?') ? '&' : '?';
-            script.src = sheetsEndpoint + separator +
-                'action=publicReviews&callback=' + encodeURIComponent(callbackName) +
-                '&_=' + Date.now();
-
-            const loadTimer = window.setTimeout(function() {
-                if (finished) return;
-                showMessage('Patient reviews are taking too long to load. Please refresh the page.');
-                cleanup();
-            }, 12000);
-
-            document.head.appendChild(script);
+            }
         }
         loadApprovedReviews();
 
+        // Appointment & Feedback Form Handling
         const appointmentForm = document.getElementById('appointment-form');
         const feedbackForm = document.getElementById('feedback-form');
         const appointmentStatus = document.getElementById('appointment-status');
         const feedbackStatus = document.getElementById('fb-toast');
         const appointmentDateInput = document.getElementById('appt-date');
-        const appointmentPhoneInput = document.getElementById('appt-phone');
+        const appointmentSlotSelect = document.getElementById('appt-slot');
+        const appointmentSubmitBtn = document.getElementById('appointment-submit');
+        const slotAvailabilityHint = document.getElementById('slot-availability-hint');
+        const phoneInput = document.getElementById('appt-phone');
 
-        if (appointmentPhoneInput) {
-            appointmentPhoneInput.addEventListener('input', function() {
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function() {
                 this.value = this.value.replace(/\D/g, '').slice(0, 10);
             });
+        }
+
+        // Check remaining slots live when date or session changes
+        async function refreshSlotAvailability() {
+            const selectedDate = appointmentDateInput ? appointmentDateInput.value : '';
+            if (!selectedDate || !appointmentSlotSelect) return;
+
+            const chosen = new Date(selectedDate + 'T12:00:00');
+            if (chosen.getDay() === 0) return;
+
+            if (slotAvailabilityHint) {
+                slotAvailabilityHint.textContent = 'Checking slot availability…';
+            }
+
+            try {
+                const res = await callAppsScriptJsonp({
+                    action: 'checkAvailability',
+                    appointmentDate: selectedDate
+                });
+
+                if (res && res.ok === true && res.slots) {
+                    const morningOpt = appointmentSlotSelect.options[0];
+                    const eveningOpt = appointmentSlotSelect.options[1];
+
+                    const mLeft = Math.max(0, Number(res.slots.morningRemaining ?? 10));
+                    const eLeft = Math.max(0, Number(res.slots.eveningRemaining ?? 10));
+
+                    morningOpt.textContent = mLeft === 0
+                        ? 'Morning (9:30 AM – 12:30 PM) — FULL (10/10)'
+                        : `Morning (9:30 AM – 12:30 PM) — ${mLeft} of 10 left`;
+                    morningOpt.disabled = (mLeft === 0);
+
+                    eveningOpt.textContent = eLeft === 0
+                        ? 'Evening (5:30 PM – 8:30 PM) — FULL (10/10)'
+                        : `Evening (5:30 PM – 8:30 PM) — ${eLeft} of 10 left`;
+                    eveningOpt.disabled = (eLeft === 0);
+
+                    if (appointmentSlotSelect.selectedOptions[0]?.disabled) {
+                        if (!morningOpt.disabled) appointmentSlotSelect.value = morningOpt.value;
+                        else if (!eveningOpt.disabled) appointmentSlotSelect.value = eveningOpt.value;
+                    }
+
+                    const bothFull = mLeft === 0 && eLeft === 0;
+                    if (appointmentSubmitBtn) {
+                        appointmentSubmitBtn.disabled = bothFull;
+                        appointmentSubmitBtn.classList.toggle('opacity-50', bothFull);
+                        appointmentSubmitBtn.classList.toggle('cursor-not-allowed', bothFull);
+                    }
+                    if (slotAvailabilityHint) {
+                        slotAvailabilityHint.textContent = bothFull
+                            ? 'Both Morning and Evening sessions are full for this date. Please pick another date.'
+                            : `Morning: ${mLeft} left • Evening: ${eLeft} left`;
+                        slotAvailabilityHint.className = bothFull
+                            ? 'text-[11px] text-rose-300 font-semibold mt-1'
+                            : 'text-[11px] text-teal-300 mt-1';
+                    }
+                }
+            } catch (_) {
+                if (slotAvailabilityHint) slotAvailabilityHint.textContent = '';
+            }
         }
 
         if (appointmentDateInput) {
@@ -1066,104 +1130,111 @@
                 const chosen = new Date(this.value + 'T12:00:00');
                 if (chosen.getDay() === 0) {
                     this.setCustomValidity('The clinic accepts appointments Monday to Saturday only.');
-                } else {
-                    this.setCustomValidity('');
+                    this.reportValidity();
+                    return;
                 }
-                this.reportValidity();
+                this.setCustomValidity('');
+                refreshSlotAvailability();
             });
-        }
-
-        async function submitToClinicSheet(payload, statusElement, submitButton, successMessage) {
-            if (!sheetsEndpoint || sheetsEndpoint.includes('PASTE_YOUR_')) {
-                statusElement.textContent = 'The clinic form is not connected yet. Please contact the clinic directly.';
-                statusElement.classList.remove('hidden');
-                return false;
-            }
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.dataset.originalText = submitButton.textContent;
-                submitButton.textContent = 'Submitting…';
-            }
-            statusElement.classList.remove('hidden');
-            statusElement.textContent = 'Sending your submission…';
-            try {
-                const response = await fetch(sheetsEndpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-                if (!result || result.ok !== true) {
-                    statusElement.textContent = (result && result.error) || 'Could not complete your request.';
-                    return false;
-                }
-                statusElement.textContent = successMessage;
-                return true;
-            } catch (error) {
-                console.error('Google Sheets submission failed:', error);
-                statusElement.textContent = 'Could not send your request. Please try again or call the clinic.';
-                return false;
-            } finally {
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = submitButton.dataset.originalText || 'Submit';
-                }
-            }
         }
 
         appointmentForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             const submitButton = this.querySelector('button[type="submit"]');
-            const rawPhone = document.getElementById('appt-phone').value.trim();
-            const phoneDigits = rawPhone.replace(/\D/g, '');
             const payload = {
+                action: 'submitAppointment',
                 type: 'appointment',
                 name: document.getElementById('appt-name').value.trim(),
-                phone: phoneDigits,
+                phone: document.getElementById('appt-phone').value.replace(/\D/g, ''),
                 appointmentDate: document.getElementById('appt-date').value,
                 session: document.getElementById('appt-slot').value,
                 treatment: document.getElementById('appt-treatment').value
             };
-            if (!payload.name || !/^\d{10}$/.test(phoneDigits) || !payload.appointmentDate) {
+
+            if (!payload.name || !/^\d{10}$/.test(payload.phone) || !payload.appointmentDate) {
+                appointmentStatus.className = 'text-xs text-rose-300 font-semibold';
                 appointmentStatus.textContent = 'Please enter your name, a valid 10-digit mobile number, and an appointment date.';
                 appointmentStatus.classList.remove('hidden');
                 return;
             }
-            const sent = await submitToClinicSheet(
-                payload, appointmentStatus, submitButton,
-                'Your request has been sent for availability checking. The clinic will contact you to confirm; submission does not guarantee a slot.'
-            );
-            if (sent) this.reset();
+
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.dataset.originalText = submitButton.textContent;
+                submitButton.textContent = 'Checking Slot & Submitting…';
+            }
+            appointmentStatus.classList.remove('hidden');
+            appointmentStatus.className = 'text-xs text-slate-300';
+            appointmentStatus.textContent = 'Checking session capacity and sending your request…';
+
+            try {
+                const result = await callAppsScriptJsonp(payload);
+                if (result && result.ok === true) {
+                    appointmentStatus.className = 'text-xs text-emerald-300 font-semibold';
+                    appointmentStatus.textContent = `Appointment request recorded for ${payload.appointmentDate} (${payload.session}). ${result.remaining} of 10 slots remaining. The clinic will contact you to confirm.`;
+                    const savedDate = payload.appointmentDate;
+                    this.reset();
+                    appointmentDateInput.value = savedDate;
+                    refreshSlotAvailability();
+                } else {
+                    appointmentStatus.className = 'text-xs text-rose-300 font-semibold';
+                    appointmentStatus.textContent = (result && result.error) || 'This session is full (10/10 booked). Please choose another session or date.';
+                    refreshSlotAvailability();
+                }
+            } catch (error) {
+                appointmentStatus.className = 'text-xs text-rose-300 font-semibold';
+                appointmentStatus.textContent = error.message || 'Could not send your request. Please try again or call the clinic.';
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = submitButton.dataset.originalText || 'Submit Appointment Request';
+                }
+            }
         });
 
         feedbackForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             const submitButton = this.querySelector('button[type="submit"]');
             const payload = {
+                action: 'submitFeedback',
                 type: 'feedback',
                 name: document.getElementById('fb-name').value.trim(),
                 rating: Number(ratingInput.value) || 5,
                 treatment: document.getElementById('fb-treatment').value.trim(),
                 experience: document.getElementById('fb-review').value.trim(),
-                displayNameConsent: document.getElementById('fb-name-consent').checked,
+                displayNameConsent: document.getElementById('fb-name-consent').checked ? 'true' : 'false'
             };
-            const sent = await submitToClinicSheet(
-                payload, feedbackStatus, submitButton,
-                'Thank you. Your feedback submission has been sent to the clinic.'
-            );
-            if (sent) {
-                this.reset();
-                ratingInput.value = 5;
-                paintStars(5);
-                if (payload.rating === 4 || payload.rating === 5) {
+
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.dataset.originalText = submitButton.textContent;
+                submitButton.textContent = 'Submitting…';
+            }
+            feedbackStatus.classList.remove('hidden');
+            feedbackStatus.textContent = 'Sending your feedback…';
+
+            try {
+                const result = await callAppsScriptJsonp(payload);
+                if (result && result.ok === true) {
+                    feedbackStatus.textContent = 'Thank you! Your feedback has been saved to the clinic sheet.';
+                    this.reset();
+                    ratingInput.value = 5;
+                    paintStars(5);
                     loadApprovedReviews();
+                } else {
+                    feedbackStatus.textContent = (result && result.error) || 'Could not save feedback. Please try again.';
+                }
+            } catch (error) {
+                feedbackStatus.textContent = error.message || 'Could not send your feedback. Please try again.';
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = submitButton.dataset.originalText || 'Submit Feedback';
                 }
             }
         });
 
         // 7. OPTIMIZED SCROLL-SYNCED 3D VIDEO
-        // Scroll events are coalesced to one update per animation frame. While a
-        // seek is in progress, only the newest requested frame is retained.
         const bgVideo = document.getElementById('bg-3d-video');
         const bgCanvas = document.getElementById('bg-3d-canvas');
         const bgCtx = bgCanvas ? bgCanvas.getContext('2d', { alpha: false, desynchronized: true }) : null;
@@ -1175,8 +1246,6 @@
 
         function resizeBgCanvas() {
             if (!bgCanvas || !bgCtx) return;
-            // A 1x backing store on mobile and capped 1.35x on desktop greatly
-            // reduces the number of pixels copied on every decoded video frame.
             const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.35);
             const width = Math.max(1, Math.round(window.innerWidth * dpr));
             const height = Math.max(1, Math.round(window.innerHeight * dpr));
@@ -1239,7 +1308,6 @@
             bgVideo.addEventListener('loadeddata', drawVideoCoverFrame);
             bgVideo.addEventListener('seeked', () => {
                 drawVideoCoverFrame();
-                // Process only the latest scroll position after the current decode.
                 if (pendingTargetTime !== null) {
                     const latest = pendingTargetTime;
                     pendingTargetTime = null;
@@ -1252,7 +1320,6 @@
             const unlockVideoDecoder = () => {
                 if (isVideoUnlocked) return;
                 isVideoUnlocked = true;
-                // Brief play/pause unlocks decoding in browsers that defer it.
                 bgVideo.play().then(() => {
                     bgVideo.pause();
                     scheduleVideoSync();
@@ -1268,7 +1335,6 @@
             resizeBgCanvas();
             scheduleVideoSync();
         }, { passive: true });
-        // Lenis emits the same native scroll event; rAF coalescing prevents duplicate seeks.
         window.addEventListener('scroll', scheduleVideoSync, { passive: true });
         scheduleVideoSync();
 
