@@ -455,7 +455,7 @@
                     <div class="card-clean rounded-3xl p-6 sm:p-7">
                         <span class="inline-block px-3 py-1 rounded-full bg-[#0b8783] text-white text-xs font-bold mb-3">01</span>
                         <h4 class="font-display font-bold text-white text-lg mb-1.5">Pick Day &amp; Session</h4>
-                        <p class="text-sm text-slate-300 leading-relaxed">Choose your preferred Mon–Sat day and morning (9:30 AM–12:30 PM) or evening (5:30 PM–8:30 PM) session. Your request is sent to the clinic for confirmation.</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">Choose a date from Monday to Saturday and a morning or evening session. Each session has a maximum of 10 requests. The clinic will confirm availability.</p>
                     </div>
                     <div class="card-clean rounded-3xl p-6 sm:p-7">
                         <span class="inline-block px-3 py-1 rounded-full bg-cyan-600 text-white text-xs font-bold mb-3">02</span>
@@ -509,7 +509,7 @@
                         <span class="faq-icon text-teal-300 text-xl font-bold transition-transform shrink-0">+</span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Use the appointment request form below to choose your preferred day and morning or evening session. The clinic will contact you to confirm availability.
+                        Use the appointment request form below to choose a date and morning or evening session. Each session is limited to 10 requests; the clinic will contact you to confirm availability.
                     </p>
                 </details>
 
@@ -538,39 +538,8 @@
                     <p class="text-slate-300 text-sm">Rated <strong>4.4 / 5</strong> in Thavalakuppam, Puducherry.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-                    <div class="card-clean rounded-3xl p-6 space-y-3">
-                        <div class="text-amber-300 text-sm">★★★★★</div>
-                        <p class="text-sm text-slate-200 italic leading-relaxed">
-                            "Dr. N. Revathi explained everything clearly and made my root canal visit comfortable. Very convenient evening hours on Pondicherry – Cuddalore Road."
-                        </p>
-                        <div class="pt-2 border-t border-white/10">
-                            <span class="block font-bold text-white text-sm">Karthikeyan S.</span>
-                            <span class="text-xs text-slate-400">Thavalakuppam</span>
-                        </div>
-                    </div>
-
-                    <div class="card-clean rounded-3xl p-6 space-y-3">
-                        <div class="text-amber-300 text-sm">★★★★★</div>
-                        <p class="text-sm text-slate-200 italic leading-relaxed">
-                            "Clean clinic, polite staff, and gentle care. Brought my daughter for her checkup and she felt completely relaxed."
-                        </p>
-                        <div class="pt-2 border-t border-white/10">
-                            <span class="block font-bold text-white text-sm">Priya Dharshini</span>
-                            <span class="text-xs text-slate-400">Ariyankuppam</span>
-                        </div>
-                    </div>
-
-                    <div class="card-clean rounded-3xl p-6 space-y-3">
-                        <div class="text-amber-300 text-sm">★★★★☆</div>
-                        <p class="text-sm text-slate-200 italic leading-relaxed">
-                            "Smooth ultrasonic scaling and crown fitting. Morning timing makes it easy to visit before work."
-                        </p>
-                        <div class="pt-2 border-t border-white/10">
-                            <span class="block font-bold text-white text-sm">Senthil Nathan</span>
-                            <span class="text-xs text-slate-400">Pooranankuppam</span>
-                        </div>
-                    </div>
+                <div id="approved-reviews" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6" aria-live="polite">
+                    <div class="card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center">Patient reviews shared with permission will appear here.</div>
                 </div>
             </div>
 
@@ -579,7 +548,7 @@
                     <div>
                         <span class="eyebrow-teal">Appointment Request</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Book an Appointment</h3>
-                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Submit your preferred day and session. The clinic will contact you after checking availability.</p>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">Choose an appointment date and session. Each session is limited to 10 requests; the clinic will contact you to confirm.</p>
                     </div>
 
                     <form id="appointment-form" class="space-y-4">
@@ -596,19 +565,12 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-200 mb-1">Preferred Day (Mon–Sat)</label>
-                                <select id="appt-day" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
-                                    <option value="Next Available (Mon–Sat)">Next Available (Mon–Sat)</option>
-                                    <option value="Monday">Monday</option>
-                                    <option value="Tuesday">Tuesday</option>
-                                    <option value="Wednesday">Wednesday</option>
-                                    <option value="Thursday">Thursday</option>
-                                    <option value="Friday">Friday</option>
-                                    <option value="Saturday">Saturday</option>
-                                </select>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Appointment Date *</label>
+                                <input type="date" id="appt-date" required class="dark-input w-full px-4 py-3 rounded-xl text-sm">
+                                <p class="text-[11px] text-slate-400 mt-1">Monday to Saturday. Maximum 10 bookings per session.</p>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-200 mb-1">Session Timing</label>
+                                <label class="block text-xs font-semibold text-slate-200 mb-1">Session Timing *</label>
                                 <select id="appt-slot" class="dark-input w-full px-4 py-3 rounded-xl text-sm">
                                     <option value="Morning (9:30 AM – 12:30 PM)">Morning (9:30 AM – 12:30 PM)</option>
                                     <option value="Evening (5:30 PM – 8:30 PM)">Evening (5:30 PM – 8:30 PM)</option>
@@ -639,7 +601,7 @@
                         <span class="eyebrow-teal">Google Sheets &amp; Excel Feedback</span>
                         <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Share Patient Feedback</h3>
                         <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                            Feedback is submitted directly to the clinic’s private Google Sheet.
+                            Feedback is saved to the clinic’s private Google Sheet. Reviews rated 3 stars or above appear here only if you give permission.
                         </p>
                     </div>
 
@@ -684,6 +646,10 @@
                             <label class="block text-xs font-semibold text-slate-200 mb-1">Your Experience *</label>
                             <textarea id="fb-review" rows="3" required placeholder="Share your experience with Dr. N. Revathi..." class="dark-input w-full px-4 py-3 rounded-xl text-sm"></textarea>
                         </div>
+                        <label class="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                            <input type="checkbox" id="fb-consent" class="mt-0.5 accent-teal-500">
+                            <span>Optional: I agree that the clinic may display my name and feedback publicly on its website if my rating is 3 stars or above. I understand that I can ask the clinic to remove it.</span>
+                        </label>
 
                         <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition">
                             Submit Feedback
@@ -968,10 +934,78 @@
         // 6. GOOGLE SHEETS APPOINTMENT & FEEDBACK SUBMISSIONS
         // The Apps Script URL is configured after deploying the companion .gs file.
         const sheetsEndpoint = CLINIC_CONFIG.googleAppsScriptUrl;
+        // Public review feed contains only consented reviews rated 3–5 stars.
+        // JSONP is used only for intentionally public review content, never patient contact data.
+        function loadApprovedReviews() {
+            const target = document.getElementById('approved-reviews');
+            if (!target || !sheetsEndpoint) return;
+            const callbackName = 'rtClinicReviews_' + Date.now();
+            window[callbackName] = function(result) {
+                try {
+                    target.replaceChildren();
+                    const reviews = (result && result.reviews) || [];
+                    if (!reviews.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'card-clean rounded-3xl p-6 text-sm text-slate-300 md:col-span-3 text-center';
+                        empty.textContent = 'No patient reviews have been approved for display yet.';
+                        target.appendChild(empty);
+                        return;
+                    }
+                    reviews.forEach(function(review) {
+                        const card = document.createElement('article');
+                        card.className = 'card-clean rounded-3xl p-6 space-y-3';
+                        const stars = document.createElement('div');
+                        stars.className = 'text-amber-300 text-sm';
+                        stars.textContent = '★'.repeat(Math.max(3, Math.min(5, Number(review.rating) || 3)));
+                        const quote = document.createElement('p');
+                        quote.className = 'text-sm text-slate-200 italic leading-relaxed';
+                        quote.textContent = '“' + (review.experience || '') + '”';
+                        const name = document.createElement('span');
+                        name.className = 'block font-bold text-white text-sm';
+                        name.textContent = review.name || 'Patient';
+                        const detail = document.createElement('div');
+                        detail.className = 'pt-2 border-t border-white/10';
+                        detail.appendChild(name);
+                        if (review.treatment) {
+                            const treatment = document.createElement('span');
+                            treatment.className = 'text-xs text-slate-400';
+                            treatment.textContent = review.treatment;
+                            detail.appendChild(treatment);
+                        }
+                        card.append(stars, quote, detail);
+                        target.appendChild(card);
+                    });
+                } finally {
+                    delete window[callbackName];
+                    script.remove();
+                }
+            };
+            const script = document.createElement('script');
+            script.src = sheetsEndpoint + '?action=publicReviews&callback=' + callbackName;
+            script.onerror = function() { delete window[callbackName]; script.remove(); };
+            document.head.appendChild(script);
+        }
+        loadApprovedReviews();
         const appointmentForm = document.getElementById('appointment-form');
         const feedbackForm = document.getElementById('feedback-form');
         const appointmentStatus = document.getElementById('appointment-status');
         const feedbackStatus = document.getElementById('fb-toast');
+        const appointmentDateInput = document.getElementById('appt-date');
+        if (appointmentDateInput) {
+            const today = new Date();
+            const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+            appointmentDateInput.min = localToday;
+            appointmentDateInput.addEventListener('change', function() {
+                if (!this.value) return;
+                const chosen = new Date(this.value + 'T12:00:00');
+                if (chosen.getDay() === 0) {
+                    this.setCustomValidity('The clinic accepts appointments Monday to Saturday only.');
+                } else {
+                    this.setCustomValidity('');
+                }
+                this.reportValidity();
+            });
+        }
 
         async function submitToClinicSheet(payload, statusElement, submitButton, successMessage) {
             if (!sheetsEndpoint || sheetsEndpoint.includes('PASTE_YOUR_')) {
@@ -1017,18 +1051,18 @@
                 type: 'appointment',
                 name: document.getElementById('appt-name').value.trim(),
                 phone: document.getElementById('appt-phone').value.trim(),
-                preferredDay: document.getElementById('appt-day').value,
+                appointmentDate: document.getElementById('appt-date').value,
                 session: document.getElementById('appt-slot').value,
                 treatment: document.getElementById('appt-treatment').value
             };
-            if (!payload.name || !/^\+?[0-9\s()-]{10,18}$/.test(payload.phone)) {
-                appointmentStatus.textContent = 'Please enter your name and a valid phone number.';
+            if (!payload.name || !/^\+?[0-9\s()-]{10,18}$/.test(payload.phone) || !payload.appointmentDate) {
+                appointmentStatus.textContent = 'Please enter your name, a valid phone number, and an appointment date.';
                 appointmentStatus.classList.remove('hidden');
                 return;
             }
             const sent = await submitToClinicSheet(
                 payload, appointmentStatus, submitButton,
-                'Your appointment request has been sent. The clinic must confirm the date and time; please call if you need an immediate confirmation.'
+                'Your request has been sent for availability checking. The clinic will contact you to confirm; submission does not guarantee a slot.'
             );
             if (sent) this.reset();
         });
@@ -1041,7 +1075,8 @@
                 name: document.getElementById('fb-name').value.trim(),
                 rating: Number(ratingInput.value) || 5,
                 treatment: document.getElementById('fb-treatment').value.trim(),
-                experience: document.getElementById('fb-review').value.trim()
+                experience: document.getElementById('fb-review').value.trim(),
+                publicConsent: document.getElementById('fb-consent').checked
             };
             const sent = await submitToClinicSheet(
                 payload, feedbackStatus, submitButton,
